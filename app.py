@@ -19,6 +19,7 @@ from api.enrichment import get_lead_firmographics
 
 load_dotenv()
 API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+API_DOCS_URL = os.getenv("API_DOCS_URL", API_BASE_URL).rstrip("/")
 REQUEST_TIMEOUT = 10
 ANALYSIS_TIMEOUT = 180
 STATUSES = ["New", "Contacted", "Qualified", "Proposal", "Won", "Lost"]
@@ -325,7 +326,7 @@ def render_leads() -> None:
                 <div class="sg-hero-eyebrow">SALES PIPELINE · LIVE WORKSPACE</div>
                 <h1>Keep every opportunity moving.</h1>
                 <p>Review your prospects, spot follow-ups, and turn company insights into your next action.</p>
-                <div class="sg-hero-api">API connected · <a href="{API_BASE_URL}/docs" target="_blank">View API docs</a></div>
+                <div class="sg-hero-api">API connected · <a href="{API_DOCS_URL}/docs" target="_blank">View API docs</a></div>
             </div>
             <div class="sg-hero-stats">
                 <div><span>Active pipeline</span><strong>{active_count}</strong><small>leads to follow up</small></div>
