@@ -87,7 +87,7 @@ do not expose it publicly or use real prospect data.
 - Git
 - Ollama with schema-constrained structured-output support for local company
   analysis, outreach, and conversation summarization (no hosted AI API key required)
-- Docker Desktop only if you want to run the optional PostgreSQL service
+- Docker Engine/Desktop with Compose to run the full containerized stack or PostgreSQL
 
 ## Run locally on Windows
 
@@ -140,6 +140,28 @@ python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501
 Open the UI at <http://127.0.0.1:8501> and API documentation at
 <http://127.0.0.1:8000/docs>. For PostgreSQL setup and detailed API behavior,
 see the project setup and API contract documents in the team's source materials.
+
+## Run the full stack with Docker Compose
+
+Docker Compose starts PostgreSQL, the FastAPI backend, and the Streamlit
+frontend. Copy `.env.example` to `.env`, set a local PostgreSQL password using
+URL-safe characters, and start the services:
+
+```sh
+cp .env.example .env
+# Edit .env and set POSTGRES_PASSWORD.
+make up
+```
+
+The backend applies Alembic migrations during startup. Open the frontend at
+<http://127.0.0.1:8501> and the API docs at <http://127.0.0.1:8000/docs>.
+Compose binds these ports to localhost only. The backend connects to Ollama
+through `host.docker.internal`; set `DOCKER_OLLAMA_BASE_URL` in `.env` if your
+Ollama server uses another address.
+
+Use `make logs`, `make ps`, and `make down` to manage the stack. `make down`
+preserves the database volume; the volume is removed only by an explicit
+`docker compose down -v`.
 
 ## Verification status
 
@@ -870,7 +892,7 @@ Use database migrations for schema changes. The precise JSON/list storage repres
 
 - Python 3.10 or newer (training-guide minimum); Python 3.11 is used by CI. This workspace was verified with Python 3.13.5.
 - Git.
-- Docker Desktop when running PostgreSQL locally.
+- Docker Engine/Desktop with Compose for the full containerized stack or local PostgreSQL.
 - Ollama for local company analysis, outreach, and conversation summaries; no hosted AI API key is required.
 
 ### 2. Repository and branch workflow
@@ -1014,12 +1036,14 @@ by the mapping-status endpoint or written to sync logs.
 - Production target: PostgreSQL.
 - Use SQLAlchemy for persistence and Alembic migrations for schema changes.
 - The workspace includes a nine-table SQLAlchemy model and Alembic migrations in `db/` and `alembic/`, including the Milestone 3 `crm_sync_logs` table. The tables are documented in [Database guide](#database-guide).
-- `compose.yaml` runs PostgreSQL 16 for parity testing, binds its port to localhost, obtains its password from the ignored local `.env`, and persists data in a named volume. Never use the example password outside an isolated local environment.
+- `compose.yaml` runs PostgreSQL 16, the FastAPI backend, and the Streamlit frontend. It binds service ports to localhost, reads local credentials from `.env`, and persists PostgreSQL data in a named volume. Never use the example password outside an isolated local environment.
 - GitHub Actions is configured to validate upgrade/check/downgrade on SQLite and PostgreSQL. SQLite tests and PostgreSQL 16 migration/API tests passed locally; a remote GitHub Actions run is not recorded.
 
 For PostgreSQL local development, copy `.env.example` to `.env`, replace the local-only password, and follow the tested command sequence in [Database guide](#database-guide). Never commit `.env`.
 
-Docker Compose configuration is present. PostgreSQL 16 was validated in an isolated temporary container; the persistent Compose volume was not created or changed by that check.
+The Docker Compose images built successfully, and a temporary full-stack run
+returned healthy responses from both the API and Streamlit. The validation
+stack and its temporary database volume were removed afterward.
 
 ### 7. Initial verification checklist
 
