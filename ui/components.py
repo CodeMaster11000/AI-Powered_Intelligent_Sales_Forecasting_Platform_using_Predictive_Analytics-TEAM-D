@@ -154,27 +154,67 @@ def render_saved_analysis(lead_id: int) -> None:
         try:
             saved = api_request("GET", f"/api/v1/leads/{lead_id}/analysis")
         except ApiRequestError as error:
-            if "No saved analysis exists" in str(error):
+            if error.code == "ANALYSIS_NOT_FOUND":
                 st.info("No saved company analysis yet.")
                 return
             show_api_error(error)
             return
 
-    qualification = saved["qualification"]
-    score_val = max(0, min(100, int(qualification.get("score", 0))))
-    if score_val >= 75:
-        ring_color = "#2459a6"
-        grade_label = "High Readiness"
-    elif score_val >= 45:
-        ring_color = "#d97706"
-        grade_label = "Moderate Readiness"
-    else:
-        ring_color = "#64748b"
-        grade_label = "Needs Discovery"
+    if saved.get("lead_id") != lead_id:
+        st.error("The saved analysis does not belong to the selected lead.")
+        return
+    qualification = saved.get("qualification")
+    if not isinstance(qualification, dict):
+        st.error("The saved analysis has an invalid qualification result.")
+        return
+    score = qualification.get("score")
+    if score is not None and (
+        not isinstance(score, int) or isinstance(score, bool) or not 0 <= score <= 100
+    ):
+        st.error("The saved analysis has an invalid qualification score.")
+        return
 
-    # SVG circular progress ring (r=34, circumference=213.6)
-    circumference = 213.6
-    dash_offset = circumference * (1 - score_val / 100.0)
+    if score is None:
+        ring_color = "#64748b"
+        grade_label = "Insufficient evidence"
+        score_ring = (
+            '<div class="sg-score-ring-wrap">'
+            '<div class="sg-score-value" style="color:#64748b">—</div>'
+            "</div>"
+        )
+        score_sub = "Estimate unavailable"
+        score_note = "Not enough evidence for a qualification estimate."
+    else:
+        ring_color = (
+            "#2459a6"
+            if score >= 75
+            else "#d97706"
+            if score >= 45
+            else "#64748b"
+        )
+        grade_label = (
+            "High Readiness"
+            if score >= 75
+            else "Moderate Readiness"
+            if score >= 45
+            else "Needs Discovery"
+        )
+        circumference = 213.6
+        dash_offset = circumference * (1 - score / 100.0)
+        score_ring = f"""
+            <div class="sg-score-ring-wrap">
+                <svg class="sg-score-ring" viewBox="0 0 84 84">
+                    <circle class="sg-ring-bg" cx="42" cy="42" r="34" />
+                    <circle class="sg-ring-fg" cx="42" cy="42" r="34"
+                        stroke="{ring_color}"
+                        stroke-dasharray="{circumference}"
+                        stroke-dashoffset="{dash_offset:.1f}" />
+                </svg>
+                <div class="sg-score-value" style="color:{ring_color}">{score}</div>
+            </div>
+        """
+        score_sub = f"{grade_label} · {score}/100"
+        score_note = "Estimate only; not a predicted conversion probability."
 
     summary_html = html.escape(str(saved.get("summary", "")))
     rationale_raw = str(qualification.get("rationale", ""))
@@ -232,25 +272,16 @@ def render_saved_analysis(lead_id: int) -> None:
         f"""
         <div class="sg-intel-header">
             <span class="sg-intel-heading">Lead Intelligence</span>
-            <span class="sg-ai-badge">AI-Powered</span>
+            <span class="sg-ai-badge">AI-generated · Unverified</span>
         </div>
         <div class="sg-intel-summary">{summary_html}</div>
         <div class="sg-score-panel">
             <div class="sg-score-top">
-                <div class="sg-score-ring-wrap">
-                    <svg class="sg-score-ring" viewBox="0 0 84 84">
-                        <circle class="sg-ring-bg" cx="42" cy="42" r="34" />
-                        <circle class="sg-ring-fg" cx="42" cy="42" r="34"
-                            stroke="{ring_color}"
-                            stroke-dasharray="{circumference}"
-                            stroke-dashoffset="{dash_offset:.1f}" />
-                    </svg>
-                    <div class="sg-score-value" style="color:{ring_color}">{score_val}</div>
-                </div>
+                {score_ring}
                 <div class="sg-score-meta">
                     <div class="sg-score-label">Qualification Score</div>
-                    <div class="sg-score-sub" style="color:{ring_color}">{grade_label} · {score_val}/100</div>
-                    <div class="sg-score-note">Estimate only; not a predicted conversion probability.</div>
+                    <div class="sg-score-sub" style="color:{ring_color}">{score_sub}</div>
+                    <div class="sg-score-note">{score_note} Verify generated information before use.</div>
                 </div>
             </div>
             <div class="sg-score-details">
