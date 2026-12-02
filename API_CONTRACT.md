@@ -198,6 +198,12 @@ Response: `201 Created`.
 
 The analysis must be persisted and linked to the requested lead. `qualification.score` is an integer from 0 to 100. Milestone 1 uses an explainable completeness/analysis-signal heuristic; the rationale and factor contributions are returned and persisted. This is not a predicted conversion probability. The requester reports team approval of the 20-case synthetic evaluation set and rubric, 20/20 manageable Ollama flows, and a human accuracy score of 20/20 (100%, meeting the >=95% target). Reviewer identity and per-case review notes were not supplied; see `MILESTONE_1_TEST_REPORT.md` for evidence qualifications.
 
+When there is no qualifying evidence beyond the company name and generated
+summary, `qualification.score` is `null`, the rationale explains why an
+estimate is unavailable, and `factors` is empty. The company analysis is still
+saved and linked to the lead; no qualification row is created for that
+analysis.
+
 Errors: `404` unknown lead; `422` invalid request; `502` local AI provider unavailable or invalid response; `503` missing provider configuration or database unavailability. Provider failures must be explicit and must not create a success-shaped analysis record. The API uses the local Ollama server at `OLLAMA_BASE_URL` and the model configured by `OLLAMA_MODEL` (default `llama3.2:latest`); no hosted AI API key is required.
 
 ### 3.8 Retrieve the latest saved analysis

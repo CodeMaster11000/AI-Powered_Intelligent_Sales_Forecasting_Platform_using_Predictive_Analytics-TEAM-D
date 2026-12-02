@@ -12,7 +12,7 @@
 
 - Python 3.10 or newer (training-guide minimum); Python 3.11 is used by CI. This workspace was verified with Python 3.13.5.
 - Git.
-- Docker Desktop when running PostgreSQL locally.
+- Docker Engine/Desktop with Compose for the full containerized stack or local PostgreSQL.
 - Ollama for local company analysis; no hosted AI API key is required.
 
 ## 2. Repository and branch workflow
@@ -130,13 +130,15 @@ AI API key is required. If Ollama is unavailable or returns an invalid result,
 the API returns an explicit error and does not create a success-shaped analysis
 record. Automated flow tests inject a deterministic test-only provider.
 
-## 6. Database and Docker baseline
+## 6. Database and Docker Compose
 
 - Local development default: SQLite, selected from the training-guide baseline.
 - Production target: PostgreSQL.
 - Use SQLAlchemy for persistence and Alembic migrations for schema changes.
 - The workspace includes an eight-table SQLAlchemy model and Alembic migration in `db/` and `alembic/`. The eight tables are documented in `db/README.md`. The requester confirms approval of the status values, duplicate matching rule, SRS, and API contract.
-- `compose.yaml` runs PostgreSQL 16 for parity testing, binds its port to localhost, obtains its password from the ignored local `.env`, and persists data in a named volume. Never use the example password outside an isolated local environment.
+- `compose.yaml` runs PostgreSQL 16, the FastAPI backend, and the Streamlit frontend. It binds service ports to localhost, reads local credentials from the ignored `.env`, persists PostgreSQL data in a named volume, and applies Alembic migrations when the backend starts.
+- To run the full stack, copy `.env.example` to `.env`, set `POSTGRES_PASSWORD` to a URL-safe local value, and run `make up`. The frontend is at `http://127.0.0.1:8501`; the API docs are at `http://127.0.0.1:8000/docs`. `make logs`, `make ps`, `make migrate`, and `make down` provide common operations. `make down` preserves the database volume.
+- Containerized Ollama calls default to the host at `http://host.docker.internal:11434`; override `DOCKER_OLLAMA_BASE_URL` in `.env` when needed. Never use the example password outside an isolated local environment.
 - GitHub Actions is configured to validate upgrade/check/downgrade on SQLite and PostgreSQL. SQLite tests and PostgreSQL 16 migration/API tests passed locally; a remote GitHub Actions run is not recorded.
 
 For PostgreSQL local development, copy `.env.example` to `.env`, replace the local-only password, and follow the tested command sequence in `db/README.md`. Never commit `.env`.
