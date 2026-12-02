@@ -1,0 +1,11 @@
+flowchart TD
+    UI[Lead Intelligence UI] --> API[Lead analysis API]
+    API --> LOAD[Load saved lead and validate context]
+    LOAD --> ANALYZE[Analyze supplied lead fields and context]
+    ANALYZE --> QUALIFY[Estimate qualification from available evidence]
+    QUALIFY --> HANDOFF[Return result for transactional persistence]
+    HANDOFF --> STORE[(Company insight and qualification records)]
+    STORE --> UI
+    ANALYZE -. provider/configuration failure .-> ERROR[Explicit API error]
+    QUALIFY -. insufficient evidence .-> REVIEW[Unscored estimate with rationale]
+    UI --> HUMAN[Human verifies generated information]
