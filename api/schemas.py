@@ -138,7 +138,7 @@ class AnalysisRequest(BaseModel):
 
 
 class QualificationOut(BaseModel):
-    score: int
+    score: int | None = Field(ge=0, le=100)
     rationale: str
     factors: dict[str, int]
 

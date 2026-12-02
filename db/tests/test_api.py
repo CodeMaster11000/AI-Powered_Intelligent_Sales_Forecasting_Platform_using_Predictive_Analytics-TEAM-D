@@ -46,6 +46,15 @@ class UnavailableOllamaProvider:
         raise AnalysisProviderError("Could not reach Ollama. Start Ollama.")
 
 
+class InsufficientAnalysisProvider:
+    def analyze(self, lead: Lead, context: str | None) -> AnalysisContent:
+        return AnalysisContent(
+            summary="Only the company name is known.",
+            potential_needs=[],
+            opportunities=[],
+        )
+
+
 class StubOutreachProvider:
     def generate(self, lead: Lead, request: object) -> OutreachContent:
         return OutreachContent(
@@ -243,6 +252,39 @@ def test_analysis_is_saved_and_retrievable_for_same_lead(client: TestClient) -> 
     with Session(client.app.state.engine) as session:
         assert session.scalar(select(func.count()).select_from(CompanyInsight)) == 1
         assert session.scalar(select(func.count()).select_from(LeadScore)) == 1
+
+
+def test_insufficient_evidence_saves_analysis_without_qualification_score(
+    client: TestClient,
+) -> None:
+    client.app.state.analysis_provider = InsufficientAnalysisProvider()
+    lead = create_lead(
+        client,
+        industry=None,
+        contact_name=None,
+        email=None,
+        phone=None,
+    )
+
+    response = client.post(f"/api/v1/leads/{lead['lead_id']}/analysis", json={})
+
+    assert response.status_code == 201
+    result = response.json()
+    assert result["lead_id"] == lead["lead_id"]
+    assert result["qualification"]["score"] is None
+    assert result["qualification"]["factors"] == {}
+    assert "unavailable" in result["qualification"]["rationale"].lower()
+
+    saved = client.get(f"/api/v1/leads/{lead['lead_id']}/analysis")
+    assert saved.status_code == 200
+    assert saved.json()["analysis_id"] == result["analysis_id"]
+    assert saved.json()["qualification"] == result["qualification"]
+
+    with Session(client.app.state.engine) as session:
+        insight = session.scalar(select(CompanyInsight))
+        assert insight is not None
+        assert insight.qualification_score is None
+        assert session.scalar(select(func.count()).select_from(LeadScore)) == 0
 
 
 def test_lead_score_activity_and_recommendation_are_persisted(client: TestClient) -> None:

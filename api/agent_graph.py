@@ -14,7 +14,7 @@ class LeadIntelligenceState(TypedDict, total=False):
     lead: Lead
     context: str | None
     analysis: AnalysisContent
-    qualification_score: int
+    qualification_score: int | None
     qualification_rationale: str
     qualification_factors: dict[str, int]
     persistence_handoff: dict[str, object]
