@@ -306,7 +306,7 @@ def render_saved_analysis(lead_id: int) -> None:
 
 
 def set_navigation(page: str) -> None:
-    st.session_state["navigation"] = page
+    st.session_state["_pending_navigation"] = page
 
 
 
@@ -341,4 +341,4 @@ def _format_relative_time(iso_ts: str) -> str:
 
 def _jump_to_lead(lead_id: int, target_page: str) -> None:
     st.session_state["selected_lead_id"] = lead_id
-    st.session_state["navigation"] = target_page
+    set_navigation(target_page)

@@ -658,6 +658,8 @@ def main() -> None:
         """,
         unsafe_allow_html=True,
     )
+    if "_pending_navigation" in st.session_state:
+        st.session_state["navigation"] = st.session_state.pop("_pending_navigation")
     page = st.radio(
         "Workspace navigation",
         ["Leads", "Add Lead", "Import CSV", "Outreach", "Conversations", "Dashboard"],
