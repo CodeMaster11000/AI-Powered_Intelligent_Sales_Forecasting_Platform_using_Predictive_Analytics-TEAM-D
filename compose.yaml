@@ -16,5 +16,33 @@ services:
       timeout: 5s
       retries: 10
 
+  backend:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-salesgenie}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your local .env}@postgres:5432/${POSTGRES_DB:-salesgenie_dev}
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    command: sh -c "python -m alembic upgrade head && python -m uvicorn main:app --host 0.0.0.0 --port 8001"
+    ports:
+      - "127.0.0.1:8001:8001"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: .
+    restart: unless-stopped
+    environment:
+      API_BASE_URL: http://backend:8001
+    command: python -m streamlit run app.py --server.address 0.0.0.0 --server.port 8501 --browser.gatherUsageStats false
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      - backend
+
 volumes:
   salesgenie-postgres-data:

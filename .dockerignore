@@ -1,0 +1,12 @@
+.git
+.venv
+.pytest_cache
+__pycache__
+*.pyc
+salesgenie.db
+salesgenie.db.bak
+reports
+ppt
+resource
+tools
+.env

@@ -5,6 +5,7 @@ This is the single Markdown guide for the SalesGenie project. Requirements, API 
 ## Contents
 
 - [Project overview](#project-overview)
+- [Milestone 4 verification](#milestone-4-verification)
 - [Milestone 3 verification](#milestone-3-verification)
 - [Requirements specification](#requirements)
 - [API contract](#api-contract)
@@ -16,6 +17,17 @@ This is the single Markdown guide for the SalesGenie project. Requirements, API 
 - [Sprint 3 backlog](#sprint-3-backlog)
 - [Database guide](#database-guide)
 - [Database diagram](#database-er-diagram)
+
+<a id="milestone-4-verification"></a>
+## Milestone 4 verification — 27 November and 1 December 2026
+
+- **End-to-end 6-module integration:** Integrated all six modules across frontend (`ui/pages/`), backend (`api/routes/`), database (`alembic/versions/0004_milestone4_sales_analytics.py`, `sales_analytics`, `leads.estimated_value`), and AI/CRM providers.
+- **Automated checks (1 December 2026):**
+  - `python -m compileall -q api ui main.py app.py db alembic` passed.
+  - `python -m alembic current` confirmed `0004_m4_sales_analytics (head)`.
+  - `python -m pytest db\tests\test_milestone4.py db\tests\test_schema.py db\tests\test_analysis_provider.py db\tests\test_outreach_provider.py -q`: **19 passed**, including `test_end_to_end_six_module_integration` covering lead creation/status update, company analysis, outreach draft + activity logging, lead scoring, conversation summarization (with transcript non-retention), CRM sync, and analytics summary/snapshot persistence.
+  - UI package imports (`app`, `ui.client`, `ui.components`, `ui.styles`, `ui.pages.*`) passed.
+  - *Note:* `TestClient`-based test files (`test_api.py`, `test_milestone3.py`) timed out/blocked under the Windows sandbox `anyio` socketpair constraint, and `test_postgres.py` was not run without PostgreSQL.
 
 <a id="milestone-3-verification"></a>
 ## Milestone 3 verification — 7 and 13 November 2026

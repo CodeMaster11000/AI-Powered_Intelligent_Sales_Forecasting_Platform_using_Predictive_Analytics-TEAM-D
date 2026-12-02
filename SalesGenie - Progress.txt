@@ -35,3 +35,8 @@ Milestone 3 implementation — 7 Nov 2026:
 - Added a Conversations screen for summaries, recent activity, connection/mapping status, sync results, and history.
 - Requester confirms live Salesforce and HubSpot sync tests are complete. CRM provider test coverage also includes mocked providers/HTTP; detailed live-test records were not supplied here.
 - Milestone 3 automated verification is recorded in README.md. Workspace remains outside Git; publication is not inferred.
+
+Milestone 4 integration & verification — 1 Dec 2026:
+- Completed end-to-end integration of all 6 modules across frontend (`ui/pages/`), backend (`api/routes/`), database (`sales_analytics` + `leads.estimated_value`), and AI/CRM providers.
+- Added `test_end_to_end_six_module_integration` in `db/tests/test_milestone4.py` verifying the full lead-to-analytics pipeline.
+- Verified `compileall` across `api`, `ui`, `main.py`, `app.py`, `db`, `alembic`, Alembic head (`0004_m4_sales_analytics`), UI module imports, and 19 passing tests (`test_milestone4.py`, `test_schema.py`, `test_analysis_provider.py`, `test_outreach_provider.py`).
