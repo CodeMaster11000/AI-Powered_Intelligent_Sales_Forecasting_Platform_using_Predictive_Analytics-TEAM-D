@@ -46,6 +46,15 @@ class UnavailableOllamaProvider:
         raise AnalysisProviderError("Could not reach Ollama. Start Ollama.")
 
 
+class InsufficientAnalysisProvider:
+    def analyze(self, lead: Lead, context: str | None) -> AnalysisContent:
+        return AnalysisContent(
+            summary="Only the company name is known.",
+            potential_needs=[],
+            opportunities=[],
+        )
+
+
 class StubOutreachProvider:
     def generate(self, lead: Lead, request: object) -> OutreachContent:
         return OutreachContent(
@@ -243,6 +252,90 @@ def test_analysis_is_saved_and_retrievable_for_same_lead(client: TestClient) -> 
     with Session(client.app.state.engine) as session:
         assert session.scalar(select(func.count()).select_from(CompanyInsight)) == 1
         assert session.scalar(select(func.count()).select_from(LeadScore)) == 1
+
+
+def test_insufficient_evidence_saves_analysis_without_qualification_score(
+    client: TestClient,
+) -> None:
+    client.app.state.analysis_provider = InsufficientAnalysisProvider()
+    lead = create_lead(
+        client,
+        industry=None,
+        contact_name=None,
+        email=None,
+        phone=None,
+    )
+
+    response = client.post(f"/api/v1/leads/{lead['lead_id']}/analysis", json={})
+
+    assert response.status_code == 201
+    result = response.json()
+    assert result["lead_id"] == lead["lead_id"]
+    assert result["qualification"]["score"] is None
+    assert result["qualification"]["factors"] == {}
+    assert "unavailable" in result["qualification"]["rationale"].lower()
+
+    saved = client.get(f"/api/v1/leads/{lead['lead_id']}/analysis")
+    assert saved.status_code == 200
+    assert saved.json()["analysis_id"] == result["analysis_id"]
+    assert saved.json()["qualification"] == result["qualification"]
+
+    with Session(client.app.state.engine) as session:
+        insight = session.scalar(select(CompanyInsight))
+        assert insight is not None
+        assert insight.qualification_score is None
+        assert session.scalar(select(func.count()).select_from(LeadScore)) == 0
+
+
+def test_synthetic_analyses_remain_associated_with_their_own_leads(
+    client: TestClient,
+) -> None:
+    first_lead = create_lead(
+        client,
+        company_name="Synthetic North Systems",
+        industry="Software",
+        contact_name="North Contact",
+        email="north@example.test",
+    )
+    second_lead = create_lead(
+        client,
+        company_name="Synthetic South Systems",
+        industry="Healthcare",
+        contact_name="South Contact",
+        email="south@example.test",
+    )
+
+    first_response = client.post(
+        f"/api/v1/leads/{first_lead['lead_id']}/analysis",
+        json={"context": "Synthetic North test evidence."},
+    )
+    second_response = client.post(
+        f"/api/v1/leads/{second_lead['lead_id']}/analysis",
+        json={"context": "Synthetic South test evidence."},
+    )
+
+    assert first_response.status_code == second_response.status_code == 201
+    first_analysis = first_response.json()
+    second_analysis = second_response.json()
+    assert first_analysis["lead_id"] == first_lead["lead_id"]
+    assert second_analysis["lead_id"] == second_lead["lead_id"]
+    assert first_analysis["summary"].startswith("Synthetic North Systems")
+    assert second_analysis["summary"].startswith("Synthetic South Systems")
+    for analysis in (first_analysis, second_analysis):
+        qualification = analysis["qualification"]
+        assert 0 <= qualification["score"] <= 100
+        assert qualification["rationale"]
+        assert sum(qualification["factors"].values()) == qualification["score"]
+
+    first_saved = client.get(
+        f"/api/v1/leads/{first_lead['lead_id']}/analysis"
+    ).json()
+    second_saved = client.get(
+        f"/api/v1/leads/{second_lead['lead_id']}/analysis"
+    ).json()
+    assert first_saved["analysis_id"] == first_analysis["analysis_id"]
+    assert second_saved["analysis_id"] == second_analysis["analysis_id"]
+    assert first_saved["lead_id"] != second_saved["lead_id"]
 
 
 def test_lead_score_activity_and_recommendation_are_persisted(client: TestClient) -> None:

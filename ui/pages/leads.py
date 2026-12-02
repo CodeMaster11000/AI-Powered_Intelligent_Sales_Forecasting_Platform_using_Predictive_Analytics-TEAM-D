@@ -1,12 +1,10 @@
 from __future__ import annotations
 
-import html
 from collections import Counter
 from math import ceil
 
 import streamlit as st
 
-from api.enrichment import get_lead_firmographics
 from ui.client import (
     ANALYSIS_TIMEOUT,
     API_BASE_URL,
@@ -36,7 +34,7 @@ def render_add_lead() -> None:
     with form_col:
         with st.container(border=True):
             st.markdown("#### Prospect profile")
-            st.caption("Fill in the company and stakeholder details below.")
+            st.caption("Fill in known company and stakeholder details below.")
             with st.form("add_lead_form", clear_on_submit=True):
                 st.markdown("**Company & segment**")
                 r1_left, r1_right = st.columns(2)
@@ -87,21 +85,19 @@ def render_add_lead() -> None:
         st.markdown(
             """
             <div class="sg-detail-box" style="margin-bottom:0.75rem; background:#ffffff; border-color:#d7e0e9; padding:1rem;">
-                <div class="sg-detail-label">AUTO-ENRICHMENT ON SAVE</div>
-                <div class="sg-detail-value" style="font-size:0.95rem; margin-bottom:0.4rem;">Instant Firmographic Profile</div>
+                <div class="sg-detail-label">LEAD INTELLIGENCE</div>
+                <div class="sg-detail-value" style="font-size:0.95rem; margin-bottom:0.4rem;">Evidence-based company analysis</div>
                 <div class="sg-detail-sub" style="line-height:1.5;">
-                    Once saved, SalesGenie automatically attaches industry-aligned
-                    <strong>Company Size</strong>, <strong>Annual Revenue</strong>,
-                    <strong>Location</strong>, <strong>Funding Stage</strong>, and
-                    <strong>Tech Stack</strong> ready for AI analysis.
+                    Analysis uses saved lead fields and context you provide.
+                    Generated insights are estimates, not independently verified facts.
                 </div>
             </div>
             <div class="sg-detail-box" style="background:#f8fafc; border-color:#d7e0e9; padding:1rem;">
                 <div class="sg-detail-label">DATA QUALITY TIPS</div>
                 <div class="sg-detail-sub" style="line-height:1.55;">
-                    • <strong>Company name</strong> is required and must be unique per contact.<br>
-                    • Add <strong>Industry</strong> so Ollama generates tailored B2B needs.<br>
-                    • Include <strong>Email &amp; Phone</strong> for full readiness scoring and CRM sync.
+                    • <strong>Company name</strong> is required.<br>
+                    • Add supported company context to improve analysis quality.<br>
+                    • Verify generated insights before acting on them.
                 </div>
             </div>
             """,
@@ -312,9 +308,6 @@ def render_leads() -> None:
 
     with detail:
         with st.container(border=True):
-            firmographics = get_lead_firmographics(
-                lead_id, lead.get("industry"), lead.get("email")
-            )
             title, status_column = st.columns([3, 1])
             title.markdown(f"#### {lead['company_name']}")
             status_column.markdown(
@@ -323,49 +316,11 @@ def render_leads() -> None:
                 unsafe_allow_html=True,
             )
             st.caption(
-                f"{lead['industry'] or 'General Enterprise'} · {firmographics['funding_stage']} · "
-                f"Lead #{lead_id} · {firmographics['lead_source']}"
+                f"{lead.get('industry') or 'Industry not provided'} · Lead #{lead_id}"
             )
             st.caption(
                 f"Contact: **{lead.get('contact_name') or 'Not assigned'}** · "
                 f"{lead.get('email') or 'No email'} · {lead.get('phone') or 'No phone'}"
-            )
-
-            size_html = html.escape(firmographics["company_size"])
-            rev_html = html.escape(firmographics["annual_revenue"])
-            loc_html = html.escape(firmographics["location"])
-            stage_html = html.escape(firmographics["funding_stage"])
-            stack_html = "".join(
-                f'<span class="sg-tag-pill">{html.escape(tech)}</span>'
-                for tech in firmographics["tech_stack"]
-            )
-
-            st.markdown(
-                f"""
-                <div class="sg-detail-grid">
-                    <div class="sg-detail-box">
-                        <div class="sg-detail-label">COMPANY SIZE</div>
-                        <div class="sg-detail-value">{size_html}</div>
-                    </div>
-                    <div class="sg-detail-box">
-                        <div class="sg-detail-label">ANNUAL REVENUE</div>
-                        <div class="sg-detail-value">{rev_html}</div>
-                    </div>
-                    <div class="sg-detail-box">
-                        <div class="sg-detail-label">LOCATION</div>
-                        <div class="sg-detail-value">{loc_html}</div>
-                    </div>
-                    <div class="sg-detail-box">
-                        <div class="sg-detail-label">FUNDING STAGE</div>
-                        <div class="sg-detail-value">{stage_html}</div>
-                    </div>
-                </div>
-                <div class="sg-tags-box">
-                    <div class="sg-detail-label">TECHNOLOGY STACK</div>
-                    <div class="sg-tags-row">{stack_html}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
             )
 
             with st.expander("Edit lead", expanded=False):

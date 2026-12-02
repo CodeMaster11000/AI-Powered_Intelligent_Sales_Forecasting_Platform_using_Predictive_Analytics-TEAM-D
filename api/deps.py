@@ -79,7 +79,21 @@ def _lead_output(lead: Lead) -> LeadOut:
     return LeadOut.model_validate(lead)
 
 
-def _analysis_output(analysis: CompanyInsight, score: LeadScore) -> AnalysisOut:
+def _analysis_output(
+    analysis: CompanyInsight, score: LeadScore | None
+) -> AnalysisOut:
+    if analysis.qualification_rationale is None:
+        raise ApiError(
+            500,
+            "ANALYSIS_INCONSISTENT",
+            "Saved analysis is missing its qualification rationale.",
+        )
+    if analysis.qualification_score is not None and score is None:
+        raise ApiError(
+            500,
+            "ANALYSIS_INCONSISTENT",
+            "Saved analysis is missing its qualification record.",
+        )
     return AnalysisOut(
         analysis_id=analysis.analysis_id,
         lead_id=analysis.lead_id,
@@ -87,9 +101,9 @@ def _analysis_output(analysis: CompanyInsight, score: LeadScore) -> AnalysisOut:
         potential_needs=analysis.potential_needs,
         opportunities=analysis.opportunities,
         qualification={
-            "score": score.score,
-            "rationale": score.rationale,
-            "factors": score.factors,
+            "score": analysis.qualification_score,
+            "rationale": analysis.qualification_rationale,
+            "factors": score.factors if score is not None else {},
         },
         created_at=analysis.created_at,
     )
