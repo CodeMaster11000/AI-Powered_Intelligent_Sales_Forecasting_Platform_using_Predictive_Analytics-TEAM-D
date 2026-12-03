@@ -320,7 +320,7 @@ def analyze_lead(
         logger.warning("AI provider response was invalid (%s)", type(error).__name__)
         raise ApiError(502, "AI_PROVIDER_ERROR", "Company analysis could not be generated.") from error
 
-    score, rationale, factors = score_lead(
+    score_value, rationale, factors = score_lead(
         lead, content.summary, content.potential_needs, content.opportunities
     )
     analysis = CompanyInsight(
@@ -328,22 +328,27 @@ def analyze_lead(
         summary=content.summary,
         potential_needs=content.potential_needs,
         opportunities=content.opportunities,
-        qualification_score=score,
+        qualification_score=score_value,
         qualification_rationale=rationale,
     )
-    lead_score = LeadScore(
-        lead_id=lead_id,
-        score=score,
-        rationale=rationale,
-        factors=factors,
-    )
-    session.add_all([analysis, lead_score])
+    lead_score = None
+    if score_value is not None:
+        lead_score = LeadScore(
+            lead_id=lead_id,
+            score=score_value,
+            rationale=rationale,
+            factors=factors,
+        )
+    session.add(analysis)
+    if lead_score is not None:
+        session.add(lead_score)
     try:
         session.commit()
     except SQLAlchemyError as error:
         raise _database_failure(session, error) from error
     session.refresh(analysis)
-    session.refresh(lead_score)
+    if lead_score is not None:
+        session.refresh(lead_score)
     return _analysis_output(analysis, lead_score)
 
 @router.get("/api/v1/leads/{lead_id}/analysis", response_model=AnalysisOut)
@@ -358,18 +363,24 @@ def get_latest_analysis(lead_id: int, session: SessionDependency) -> AnalysisOut
     )
     if analysis is None:
         raise ApiError(404, "ANALYSIS_NOT_FOUND", "No saved analysis exists for this lead.")
-    score = session.scalar(
-        select(LeadScore)
-        .where(
-            LeadScore.lead_id == lead_id,
-            LeadScore.score == analysis.qualification_score,
-            LeadScore.rationale == analysis.qualification_rationale,
+    score = None
+    if analysis.qualification_score is not None:
+        score = session.scalar(
+            select(LeadScore)
+            .where(
+                LeadScore.lead_id == lead_id,
+                LeadScore.score == analysis.qualification_score,
+                LeadScore.rationale == analysis.qualification_rationale,
+            )
+            .order_by(LeadScore.created_at.desc(), LeadScore.score_id.desc())
+            .limit(1)
         )
-        .order_by(LeadScore.created_at.desc(), LeadScore.score_id.desc())
-        .limit(1)
-    )
-    if score is None:
-        raise ApiError(500, "ANALYSIS_INCONSISTENT", "Saved analysis is missing its qualification record.")
+        if score is None:
+            raise ApiError(
+                500,
+                "ANALYSIS_INCONSISTENT",
+                "Saved analysis is missing its qualification record.",
+            )
     return _analysis_output(analysis, score)
 
 

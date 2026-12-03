@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import os
+
+import requests
 import streamlit as st
 
 from ui.pages.conversations import render_conversations
@@ -29,6 +32,8 @@ def main() -> None:
         """,
         unsafe_allow_html=True,
     )
+    if "_pending_navigation" in st.session_state:
+        st.session_state["navigation"] = st.session_state.pop("_pending_navigation")
     page = st.radio(
         "Workspace navigation",
         ["Leads", "Add Lead", "Import CSV", "Outreach", "Conversations", "Dashboard"],

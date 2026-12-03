@@ -5,7 +5,7 @@ from db.models import CompanyInsight, Lead
 
 def score_lead(
     lead: Lead, summary: str, potential_needs: list[str], opportunities: list[str]
-) -> tuple[int, str, dict[str, int]]:
+) -> tuple[int | None, str, dict[str, int]]:
     factors = {
         "industry_provided": 15 if lead.industry else 0,
         "contact_identified": 15 if lead.contact_name else 0,
@@ -16,6 +16,25 @@ def score_lead(
         "opportunities_identified": 20 if opportunities else 0,
     }
     score = sum(factors.values())
+
+    has_qualification_evidence = any(
+        factors[name]
+        for name in (
+            "industry_provided",
+            "contact_identified",
+            "email_available",
+            "phone_available",
+            "potential_needs_identified",
+            "opportunities_identified",
+        )
+    )
+    if not has_qualification_evidence:
+        return (
+            None,
+            "Qualification estimate unavailable: the available profile and analysis "
+            "contain no qualifying evidence beyond the company name and generated summary.",
+            factors,
+        )
 
     data_points = []
     if lead.industry:
