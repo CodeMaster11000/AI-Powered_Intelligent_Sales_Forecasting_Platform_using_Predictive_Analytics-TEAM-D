@@ -1,0 +1,56 @@
+{
+  "base_url": "http://127.0.0.1:8501",
+  "initial_load_seconds": 4.75,
+  "console_errors": [],
+  "page_errors": [],
+  "tabs": [
+    {
+      "tab": "Dashboard",
+      "status": "PASS",
+      "st_exceptions": 0,
+      "new_errors": 0,
+      "load_seconds": 2.75,
+      "screenshot": "tests\\screenshots\\e2e\\tab_dashboard.png"
+    },
+    {
+      "tab": "Leads",
+      "status": "PASS",
+      "st_exceptions": 0,
+      "new_errors": 0,
+      "load_seconds": 2.66,
+      "screenshot": "tests\\screenshots\\e2e\\tab_leads.png"
+    },
+    {
+      "tab": "Add Lead",
+      "status": "PASS",
+      "st_exceptions": 0,
+      "new_errors": 0,
+      "load_seconds": 2.62,
+      "screenshot": "tests\\screenshots\\e2e\\tab_add_lead.png"
+    },
+    {
+      "tab": "Import CSV",
+      "status": "PASS",
+      "st_exceptions": 0,
+      "new_errors": 0,
+      "load_seconds": 2.61,
+      "screenshot": "tests\\screenshots\\e2e\\tab_import_csv.png"
+    },
+    {
+      "tab": "Outreach",
+      "status": "PASS",
+      "st_exceptions": 0,
+      "new_errors": 0,
+      "load_seconds": 2.64,
+      "screenshot": "tests\\screenshots\\e2e\\tab_outreach.png"
+    },
+    {
+      "tab": "Conversations",
+      "status": "PASS",
+      "st_exceptions": 0,
+      "new_errors": 0,
+      "load_seconds": 2.69,
+      "screenshot": "tests\\screenshots\\e2e\\tab_conversations.png"
+    }
+  ]
+}

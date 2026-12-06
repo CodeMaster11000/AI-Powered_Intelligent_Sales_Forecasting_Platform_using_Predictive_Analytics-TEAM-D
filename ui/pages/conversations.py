@@ -13,6 +13,7 @@ from ui.client import (
     show_api_error,
 )
 from ui.components import (
+    _svg_icon,
     crm_status_badge,
     render_crm_sync_record,
     render_page_header,
@@ -22,10 +23,10 @@ from ui.pages.outreach import _extract_activity_file_note
 
 def render_conversations() -> None:
     render_page_header(
-        "CONVERSATIONS",
-        "Conversation intelligence",
-        "Summarize calls and meetings, review extracted actions, and synchronize "
-        "lead activity with Salesforce or HubSpot.",
+        "CRM & Summaries",
+        "Conversation Intelligence",
+        "Summarize calls and meetings, review extracted actions, and synchronize lead activity with Salesforce or HubSpot.",
+        icon_name="chat",
     )
     try:
         leads = fetch_all_leads()
@@ -47,10 +48,11 @@ def render_conversations() -> None:
     industry_lbl = html.escape(lead.get("industry") or "General Enterprise")
 
     st.markdown(
-        f'<div class="sg-outreach-card" style="padding:0.75rem 1rem; margin-bottom:0.85rem;">'
-        f'<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem;">'
-        f'<div><strong style="color:#172b43; font-size:1rem;">{company_lbl}</strong> '
-        f'<span style="color:#64748b; font-size:0.83rem;">· 👤 {contact_lbl} · {industry_lbl}</span></div>'
+        f'<div class="sg-card sg-card-compact">'
+        f'<div class="sg-card-row">'
+        f'<div><strong class="sg-card-title">{company_lbl}</strong> '
+        f'<span class="sg-card-meta" style="display:inline-flex;margin-top:0;">'
+        f'<span class="sg-meta-item">· {_svg_icon("user", 13)}{contact_lbl} · {industry_lbl}</span></span></div>'
         f'<span class="status-pill status-{lead["lead_status"].lower()}">{html.escape(lead["lead_status"])}</span>'
         f'</div></div>',
         unsafe_allow_html=True,
@@ -63,7 +65,7 @@ def render_conversations() -> None:
     with summarize_tab:
         sum_form_col, sum_list_col = st.columns([1, 1.25], gap="large")
         with sum_form_col:
-            st.markdown("#### Summarize a call or meeting")
+            st.markdown("## Summarize a call or meeting")
             st.caption(
                 "Sent to local Ollama (`llama3.2`); raw transcripts are not retained—only "
                 "the summary, key points, and action items are saved."
@@ -85,7 +87,11 @@ def render_conversations() -> None:
                     type=["txt", "md", "pdf"],
                     key=f"transcript-file-{lead_id}",
                 )
-                summarize = st.form_submit_button("Summarize and save", type="primary")
+                summarize = st.form_submit_button(
+                    "Summarize and save",
+                    type="primary",
+                    icon=":material/summarize:",
+                )
             if summarize:
                 final_transcript = (transcript or "").strip()
                 if transcript_file is not None:
@@ -139,13 +145,15 @@ def render_conversations() -> None:
                         actions_html = '<div class="sg-score-note">No explicit action items were identified.</div>'
 
                     card_html = (
-                        f'<div class="sg-outreach-card">'
+                        f'<div class="sg-card">'
                         f'<div class="sg-intel-header" style="margin-top:0;">'
-                        f'<span class="sg-intel-heading">{itype_lbl} Summary</span>'
+                        f'<span class="sg-intel-heading">{_svg_icon("chat", 15)}{itype_lbl} Summary</span>'
                         f'<span class="sg-ai-badge">AI Powered</span>'
                         f'</div>'
-                        f'<div style="font-size:0.78rem; color:#64748b; margin-bottom:0.65rem;">'
-                        f'👤 {contact_lbl} &nbsp;·&nbsp; 🕒 {ts_lbl} &nbsp;·&nbsp; 🏢 {company_lbl}'
+                        f'<div class="sg-card-meta" style="margin-bottom:0.65rem;">'
+                        f'<span class="sg-meta-item">{_svg_icon("user", 13)}{contact_lbl}</span>'
+                        f'<span class="sg-meta-item">{_svg_icon("clock", 13)}{ts_lbl}</span>'
+                        f'<span class="sg-meta-item">{_svg_icon("building", 13)}{company_lbl}</span>'
                         f'</div>'
                         f'<div class="sg-intel-summary" style="margin-bottom:0.75rem;">{sum_text}</div>'
                         f'<div class="sg-score-details-title">Key Discussion Points</div>'
@@ -176,19 +184,19 @@ def render_conversations() -> None:
                 a_obj = html.escape(str(mapping.get("activity_object", "—")))
                 stage_lbl = "Configured" if mapping.get("deal_stage_mapping") else "Not configured"
                 column.markdown(
-                    f'<div class="sg-outreach-card" style="padding:0.85rem 1rem;">'
-                    f'<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">'
-                    f'<strong style="color:#172b43; font-size:0.95rem;">{label}</strong>{badge}'
+                    f'<div class="sg-card sg-card-compact">'
+                    f'<div class="sg-card-row" style="margin-bottom:0.3rem;">'
+                    f'<strong class="sg-card-title">{label}</strong>{badge}'
                     f'</div>'
-                    f'<div style="font-size:0.78rem; color:#475569;">Contact: <strong>{c_obj}</strong> · Activity: <strong>{a_obj}</strong></div>'
-                    f'<div style="font-size:0.75rem; color:#64748b; margin-top:0.15rem;">Deal-stage mapping: {stage_lbl}</div>'
+                    f'<div class="sg-card-desc">Contact: <strong>{c_obj}</strong> · Activity: <strong>{a_obj}</strong></div>'
+                    f'<div class="sg-score-note">Deal-stage mapping: {stage_lbl}</div>'
                     f'</div>',
                     unsafe_allow_html=True,
                 )
 
         crm_form_col, crm_log_col = st.columns([1, 1.25], gap="large")
         with crm_form_col:
-            st.markdown("#### Sync controls")
+            st.markdown("## Sync controls")
             st.caption(
                 "Contact lifecycle fields and recorded activities are synchronized. "
                 "No CRM deal/opportunity is auto-created."
@@ -206,7 +214,11 @@ def render_conversations() -> None:
                     value=True,
                     key=f"crm-activities-{lead_id}",
                 )
-                synchronize = st.form_submit_button("Synchronize lead", type="primary")
+                synchronize = st.form_submit_button(
+                    "Synchronize lead",
+                    type="primary",
+                    icon=":material/sync:",
+                )
             if synchronize:
                 try:
                     result = api_request(
@@ -243,7 +255,7 @@ def render_conversations() -> None:
             except ApiRequestError as error:
                 show_api_error(error)
                 sync_logs = []
-            st.markdown("#### CRM Sync Status")
+            st.markdown("## CRM Sync Status")
             if sync_logs:
                 succeeded_count = sum(item["status"] == "succeeded" for item in sync_logs)
                 failed_count = sum(item["status"] == "failed" for item in sync_logs)
@@ -263,7 +275,7 @@ def render_conversations() -> None:
                 st.info("No CRM sync attempts have been recorded for this lead.")
 
     with activity_tab:
-        st.markdown("#### Recent Activity Timeline")
+        st.markdown("## Recent Activity Timeline")
         try:
             activities = api_request(
                 "GET", f"/api/v1/leads/{lead_id}/activities"
@@ -297,34 +309,34 @@ def render_conversations() -> None:
             st.info("No activity has been recorded for this lead.")
         else:
             icon_map = {
-                "email": ("✉️", "#eff6ff", "#2563eb"),
-                "call": ("📞", "#ecfdf5", "#16a34a"),
-                "meeting": ("📅", "#f3edff", "#7c3aed"),
-                "note": ("📝", "#fff7ed", "#ea580c"),
-                "reply": ("💬", "#eef2ff", "#4f46e5"),
-                "summary": ("✨", "#f0fdfa", "#0d9488"),
+                "email": ("mail", "sg-tone-blue"),
+                "call": ("phone", "sg-tone-green"),
+                "meeting": ("calendar", "sg-tone-indigo"),
+                "note": ("note", "sg-tone-amber"),
+                "reply": ("chat", "sg-tone-blue"),
+                "summary": ("sparkles", "sg-tone-green"),
             }
             rows_html = []
             for item in feed[:20]:
-                icon_ch, bg_col, fg_col = icon_map.get(item["kind"], ("📌", "#f1f5f9", "#475569"))
+                icon_name, tone_cls = icon_map.get(item["kind"], ("note", "sg-tone-zinc"))
                 ts_txt = html.escape(item["occurred_at"][:19].replace("T", " ") + " UTC")
                 det_txt = html.escape(str(item["details"]))
                 typ_txt = html.escape(str(item["type"]))
                 rows_html.append(
                     f'<div class="sg-timeline-row">'
-                    f'<div class="sg-timeline-icon" style="background:{bg_col}; color:{fg_col};">{icon_ch}</div>'
+                    f'<div class="sg-timeline-icon {tone_cls}">{_svg_icon(icon_name, 15)}</div>'
                     f'<div style="flex:1; min-width:0;">'
-                    f'<div style="display:flex; justify-content:space-between; gap:0.5rem;">'
-                    f'<strong style="font-size:0.86rem; color:#172b43;">{typ_txt}</strong>'
-                    f'<span style="font-size:0.74rem; color:#64748b; white-space:nowrap;">{ts_txt}</span>'
+                    f'<div class="sg-card-row">'
+                    f'<strong class="sg-card-title">{typ_txt}</strong>'
+                    f'<span class="sg-score-note">{ts_txt}</span>'
                     f'</div>'
-                    f'<div style="font-size:0.82rem; color:#334155; margin-top:0.15rem; line-height:1.45;">{det_txt}</div>'
-                    f'<div style="font-size:0.73rem; color:#64748b; margin-top:0.15rem;">{company_lbl}</div>'
+                    f'<div class="sg-card-desc">{det_txt}</div>'
+                    f'<div class="sg-score-note">{company_lbl}</div>'
                     f'</div>'
                     f'</div>'
                 )
             st.markdown(
-                f'<div class="sg-outreach-card">{"".join(rows_html)}</div>',
+                f'<div class="sg-card">{"".join(rows_html)}</div>',
                 unsafe_allow_html=True,
             )
 

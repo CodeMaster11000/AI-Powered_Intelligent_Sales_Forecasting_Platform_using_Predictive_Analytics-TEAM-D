@@ -18,6 +18,7 @@ from ui.client import (
     show_api_error,
 )
 from ui.components import (
+    _svg_icon,
     render_crm_sync_record,
     render_page_header,
     set_navigation,
@@ -78,10 +79,10 @@ def _extract_activity_file_note(uploaded_file) -> str:
 
 def render_outreach() -> None:
     render_page_header(
-        "ENGAGEMENT",
-        "Outreach strategy",
-        "Review an explainable readiness estimate and create personalized drafts. "
-        "Drafts are saved for human review; SalesGenie does not send email.",
+        "Engagement",
+        "Outreach Strategy",
+        "Review explainable readiness estimates and compose personalized drafts for human review.",
+        icon_name="send",
     )
     try:
         leads = fetch_all_leads()
@@ -96,7 +97,7 @@ def render_outreach() -> None:
         f"{lead['company_name']} (#{lead['lead_id']})": lead for lead in leads
     }
     labels = list(lead_by_label)
-    sel_col, btn_col = st.columns([3, 1], gap="medium")
+    sel_col, btn_col = st.columns([2.2, 1.2], gap="medium")
     with sel_col:
         selected_label = st.selectbox("Select a lead", labels, key="outreach-lead")
     lead = lead_by_label[selected_label]
@@ -107,23 +108,27 @@ def render_outreach() -> None:
     with btn_col:
         st.markdown("<div style='height:1.7rem;'></div>", unsafe_allow_html=True)
         refresh_clicked = st.button(
-            "Calculate / refresh score", type="primary", key=f"score-{lead_id}", use_container_width=True
+            "Refresh score",
+            type="primary",
+            icon=":material/analytics:",
+            key=f"score-{lead_id}",
+            use_container_width=True,
         )
 
     st.markdown(
-        f'<div class="sg-outreach-card" style="padding:0.8rem 1.05rem; margin-bottom:0.9rem;">'
-        f'<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem;">'
+        f'<div class="sg-card sg-card-compact">'
+        f'<div class="sg-card-row">'
         f'<div>'
-        f'<span style="font-size:1.05rem; font-weight:700; color:#172b43;">{html.escape(lead["company_name"])}</span> '
-        f'<span style="color:#64748b; font-size:0.84rem;">· {html.escape(lead.get("industry") or "General Enterprise")} · {html.escape(firmographics["funding_stage"])}</span>'
+        f'<span style="font-size:1rem; font-weight:600; color:var(--sg-ink);">{html.escape(lead["company_name"])}</span> '
+        f'<span class="sg-detail-sub">· {html.escape(lead.get("industry") or "General Enterprise")} · {html.escape(firmographics["funding_stage"])}</span>'
         f'</div>'
         f'<span class="status-pill status-{lead["lead_status"].lower()}">{html.escape(lead["lead_status"])}</span>'
         f'</div>'
-        f'<div style="margin-top:0.35rem; font-size:0.8rem; color:#475569;">'
-        f'👤 <strong>{html.escape(lead.get("contact_name") or "Contact not set")}</strong> · '
-        f'✉️ {html.escape(lead.get("email") or "No email")} · '
-        f'📍 {html.escape(firmographics["location"])} · '
-        f'👥 {html.escape(firmographics["company_size"])}'
+        f'<div class="sg-card-meta">'
+        f'<span class="sg-meta-item">{_svg_icon("user", 14)}<strong>{html.escape(lead.get("contact_name") or "Contact not set")}</strong></span>'
+        f'<span class="sg-meta-item">{_svg_icon("mail", 14)}{html.escape(lead.get("email") or "No email")}</span>'
+        f'<span class="sg-meta-item">{_svg_icon("pin", 14)}{html.escape(firmographics["location"])}</span>'
+        f'<span class="sg-meta-item">{_svg_icon("users", 14)}{html.escape(firmographics["company_size"])}</span>'
         f'</div>'
         f'</div>',
         unsafe_allow_html=True,
@@ -141,39 +146,39 @@ def render_outreach() -> None:
     except ApiRequestError as error:
         score = None
         if error.code == "SCORE_NOT_FOUND":
-            st.info("No Milestone 2 score yet. Calculate a score to see the recommendation.")
+            st.info("No readiness score yet. Calculate a score to see outreach recommendations.")
         else:
             show_api_error(error)
     if score:
         score_val = max(0, min(100, int(score["score"])))
         if score_val >= 75:
-            ring_color = "#2459a6"
+            ring_color = "var(--sg-badge-green-ink)"
             qual_title = "Highly Qualified Lead"
         elif score_val >= 45:
-            ring_color = "#d97706"
+            ring_color = "var(--sg-badge-amber-ink)"
             qual_title = "Moderate Readiness Lead"
         else:
-            ring_color = "#64748b"
+            ring_color = "var(--sg-ink-muted)"
             qual_title = "Early Discovery Lead"
 
         circumference = 251.2  # 2 * pi * 40
         dash_offset = circumference * (1 - score_val / 100.0)
         factors = score.get("factors", {})
         factor_labels = {
-            "fit": ("Industry & Profile Fit", "🏢"),
-            "engagement": ("Engagement Signals", "📈"),
-            "intent": ("Buying Intent", "🎯"),
-            "decision_readiness": ("Decision Readiness", "👤"),
+            "fit": ("Industry & Profile Fit", "building"),
+            "engagement": ("Engagement Signals", "trend"),
+            "intent": ("Buying Intent", "target"),
+            "decision_readiness": ("Decision Readiness", "user"),
         }
         factor_rows = "".join(
             f'<div class="sg-factor-row">'
             f'<div class="sg-factor-left">'
-            f'<span class="sg-factor-icon">{icon}</span>'
+            f'<span class="sg-factor-icon">{_svg_icon(icon_name, 15)}</span>'
             f'<span class="sg-factor-name">{label}</span>'
             f'</div>'
             f'<span class="sg-factor-pts">+{int(factors.get(key, 0))} points</span>'
             f'</div>'
-            for key, (label, icon) in factor_labels.items()
+            for key, (label, icon_name) in factor_labels.items()
         )
         recommendation = score["recommendation"]
         rationale_clean = html.escape(str(score.get("rationale", ""))).replace("\n", " ")
@@ -181,9 +186,9 @@ def render_outreach() -> None:
         score_col, strat_col = st.columns([1, 1.35], gap="large")
         with score_col:
             score_card_html = (
-                f'<div class="sg-outreach-card">'
+                f'<div class="sg-card">'
                 f'<div class="sg-intel-header" style="margin-top:0;">'
-                f'<span class="sg-intel-heading">Lead Score</span>'
+                f'<span class="sg-intel-heading">{_svg_icon("target", 15)}Lead Score</span>'
                 f'<span class="sg-ai-badge">AI Powered</span>'
                 f'</div>'
                 f'<div class="sg-big-ring-wrap">'
@@ -241,9 +246,9 @@ def render_outreach() -> None:
             )
 
             strat_html = (
-                f'<div class="sg-outreach-card">'
+                f'<div class="sg-card">'
                 f'<div class="sg-intel-header" style="margin-top:0;">'
-                f'<span class="sg-intel-heading">Outreach Strategy</span>'
+                f'<span class="sg-intel-heading">{_svg_icon("sparkles", 15)}Outreach Strategy</span>'
                 f'</div>'
                 f'<div class="sg-strat-item">'
                 f'<div class="sg-strat-top">'
@@ -251,7 +256,7 @@ def render_outreach() -> None:
                 f'<span class="sg-prio-badge {timing_prio_cls}">{timing_prio_lbl}</span>'
                 f'</div>'
                 f'<div class="sg-strat-body">{timing_body}</div>'
-                f'<div class="sg-strat-meta">🕒 Optimal: {html.escape(timing_raw)} · 10:00–11:00 AM</div>'
+                f'<div class="sg-strat-meta">{_svg_icon("clock", 13)}<span>Optimal: {html.escape(timing_raw)} · 10:00–11:00 AM</span></div>'
                 f'</div>'
                 f'<div class="sg-strat-item">'
                 f'<div class="sg-strat-top">'
@@ -259,7 +264,7 @@ def render_outreach() -> None:
                 f'<span class="sg-prio-badge sg-prio-med">Medium</span>'
                 f'</div>'
                 f'<div class="sg-strat-body">{channel_body}</div>'
-                f'<div class="sg-strat-meta">⇄ Primary: {html.escape(channel_raw.title())} · Multi-channel approach</div>'
+                f'<div class="sg-strat-meta">{_svg_icon("channel", 13)}<span>Primary: {html.escape(channel_raw.title())} · Multi-channel approach</span></div>'
                 f'</div>'
                 f'<div class="sg-strat-item" style="margin-bottom:0;">'
                 f'<div class="sg-strat-top">'
@@ -267,13 +272,13 @@ def render_outreach() -> None:
                 f'<span class="sg-prio-badge sg-prio-med">Medium</span>'
                 f'</div>'
                 f'<div class="sg-strat-body">{content_body}</div>'
-                f'<div class="sg-strat-meta">📄 Value-first consultative approach</div>'
+                f'<div class="sg-strat-meta">{_svg_icon("note", 13)}<span>Value-first consultative approach</span></div>'
                 f'</div>'
                 f'</div>'
             )
             st.markdown(strat_html, unsafe_allow_html=True)
 
-    with st.expander("Log a sales activity", expanded=False):
+    with st.expander("Log a sales activity", icon=":material/add_task:", expanded=False):
         with st.form(f"activity-form-{lead_id}"):
             activity_type = st.selectbox(
                 "Activity", ["call", "email", "meeting", "reply", "note"]
@@ -284,7 +289,7 @@ def render_outreach() -> None:
                 type=["pdf", "png", "jpg", "jpeg", "webp", "txt", "md"],
                 key=f"activity-file-{lead_id}",
             )
-            activity_submitted = st.form_submit_button("Save activity")
+            activity_submitted = st.form_submit_button("Save activity", icon=":material/save:")
         if activity_submitted:
             combined_note = (activity_note or "").strip()
             if uploaded_attachment is not None:
@@ -320,7 +325,7 @@ def render_outreach() -> None:
                 + (f" — {note}" if note else "")
             )
 
-    st.markdown("### Outreach Composer & AI Email Generator")
+    st.markdown("## Outreach Composer & AI Email Generator")
     gen_col, preview_col = st.columns([1, 1.2], gap="large")
     with gen_col:
         with st.form(f"outreach-form-{lead_id}"):
@@ -341,7 +346,11 @@ def render_outreach() -> None:
                 type=["pdf", "png", "jpg", "jpeg", "webp", "txt", "md"],
                 key=f"outreach-pain-file-{lead_id}",
             )
-            generate = st.form_submit_button("Generate / regenerate draft", type="primary")
+            generate = st.form_submit_button(
+                "Generate / regenerate draft",
+                type="primary",
+                icon=":material/auto_awesome:",
+            )
         if generate:
             pain_points = [
                 item.strip() for item in pain_point_text.splitlines() if item.strip()
@@ -398,9 +407,9 @@ def render_outreach() -> None:
         body_html = html.escape(email_body).replace("\n", "<br>")
 
         email_card_html = (
-            f'<div class="sg-outreach-card">'
+            f'<div class="sg-card">'
             f'<div class="sg-intel-header" style="margin-top:0;">'
-            f'<span class="sg-intel-heading">AI Email Generator</span>'
+            f'<span class="sg-intel-heading">{_svg_icon("mail", 15)}AI Email Generator</span>'
             f'<span class="sg-ai-badge">AI Powered</span>'
             f'</div>'
             f'<div class="sg-email-meta-row">'
@@ -423,6 +432,7 @@ def render_outreach() -> None:
                 data=raw_content,
                 file_name=f"salesgenie-{draft['draft_type']}-draft-{draft['draft_id']}.txt",
                 mime="text/plain",
+                icon=":material/download:",
                 key=f"download-draft-{draft['draft_id']}",
                 use_container_width=True,
             )
@@ -434,9 +444,14 @@ def render_outreach() -> None:
                 f"&body={quote(email_body)}"
             )
             with btn_c2:
-                st.link_button("Open in Gmail", gmail_url, use_container_width=True)
+                st.link_button(
+                    "Open in Gmail",
+                    gmail_url,
+                    icon=":material/open_in_new:",
+                    use_container_width=True,
+                )
 
-        with st.expander("Edit or copy raw draft", expanded=False):
+        with st.expander("Edit or copy raw draft", icon=":material/edit_note:", expanded=False):
             st.code(raw_content)
             with st.form(f"edit-draft-{draft['draft_id']}"):
                 edited_content = st.text_area(
@@ -445,7 +460,7 @@ def render_outreach() -> None:
                     height=220,
                     key=f"draft-content-{draft['draft_id']}",
                 )
-                save_draft = st.form_submit_button("Save edits")
+                save_draft = st.form_submit_button("Save edits", icon=":material/save:")
             if save_draft:
                 try:
                     api_request(
@@ -464,7 +479,12 @@ def render_outreach() -> None:
                     f"mailto:{quote(lead['email'], safe='@')}"
                     f"?subject={quote(email_subject)}&body={quote(email_body)}"
                 )
-                st.link_button("Open in default email app", mailto_url, use_container_width=True)
+                st.link_button(
+                    "Open in default email app",
+                    mailto_url,
+                    icon=":material/mail:",
+                    use_container_width=True,
+                )
                 st.caption("Review the recipient and content in your email client before sending.")
             else:
                 st.info("Add an email address to open this draft in your email client.")

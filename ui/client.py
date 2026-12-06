@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+API_DOCS_URL = os.getenv("API_DOCS_URL", API_BASE_URL).rstrip("/")
 REQUEST_TIMEOUT = 10
 ANALYSIS_TIMEOUT = 180
 STATUSES = ["New", "Contacted", "Qualified", "Proposal", "Won", "Lost"]
