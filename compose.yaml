@@ -32,7 +32,7 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:8001:8000"
     healthcheck:
       test:
         - CMD
@@ -51,7 +51,7 @@ services:
     restart: unless-stopped
     environment:
       API_BASE_URL: http://backend:8000
-      API_DOCS_URL: http://127.0.0.1:8000
+      API_DOCS_URL: http://127.0.0.1:8001
     depends_on:
       backend:
         condition: service_healthy

@@ -1,0 +1,98 @@
+[
+  {
+    "category": "desktop",
+    "viewport": "1920x1080",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "status": "PASS",
+    "screenshot": "tests\\screenshots\\responsive\\desktop_1920x1080.png"
+  },
+  {
+    "category": "desktop",
+    "viewport": "1440x900",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "status": "PASS",
+    "screenshot": "tests\\screenshots\\responsive\\desktop_1440x900.png"
+  },
+  {
+    "category": "desktop",
+    "viewport": "1366x768",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "status": "PASS",
+    "screenshot": "tests\\screenshots\\responsive\\desktop_1366x768.png"
+  },
+  {
+    "category": "laptop",
+    "viewport": "1280x800",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "status": "PASS",
+    "screenshot": "tests\\screenshots\\responsive\\laptop_1280x800.png"
+  },
+  {
+    "category": "laptop",
+    "viewport": "1024x768",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "status": "PASS",
+    "screenshot": "tests\\screenshots\\responsive\\laptop_1024x768.png"
+  },
+  {
+    "category": "tablet",
+    "viewport": "768x1024",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "status": "PASS",
+    "screenshot": "tests\\screenshots\\responsive\\tablet_768x1024.png"
+  },
+  {
+    "category": "tablet",
+    "viewport": "820x1180",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "status": "PASS",
+    "screenshot": "tests\\screenshots\\responsive\\tablet_820x1180.png"
+  },
+  {
+    "category": "mobile",
+    "viewport": "430x932",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "status": "PASS",
+    "screenshot": "tests\\screenshots\\responsive\\mobile_430x932.png"
+  },
+  {
+    "category": "mobile",
+    "viewport": "390x844",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "status": "PASS",
+    "screenshot": "tests\\screenshots\\responsive\\mobile_390x844.png"
+  },
+  {
+    "category": "mobile",
+    "viewport": "375x812",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "status": "PASS",
+    "screenshot": "tests\\screenshots\\responsive\\mobile_375x812.png"
+  },
+  {
+    "category": "mobile",
+    "viewport": "360x800",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "status": "PASS",
+    "screenshot": "tests\\screenshots\\responsive\\mobile_360x800.png"
+  },
+  {
+    "category": "mobile",
+    "viewport": "320x720",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "status": "PASS",
+    "screenshot": "tests\\screenshots\\responsive\\mobile_320x720.png"
+  }
+]
