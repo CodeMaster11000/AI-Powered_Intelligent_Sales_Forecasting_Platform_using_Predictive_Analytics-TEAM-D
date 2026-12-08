@@ -52,18 +52,20 @@ def render_page_header(
     description: str,
     *,
     icon_name: str = "dashboard",
+    hero: bool = False,
 ) -> None:
+    hdr_cls = "sg-page-header sg-page-header-hero" if hero else "sg-page-header"
     st.markdown(
         f"""
-        <header class="sg-page-header">
+        <header class="{hdr_cls}">
             <div class="sg-page-header-left">
-                <div class="sg-page-icon-box">{_svg_icon(icon_name, 18)}</div>
-                <div>
+                <div class="sg-page-icon-box">{_svg_icon(icon_name, 25)}</div>
+                <div class="sg-page-header-text">
                     <h1>{html.escape(title)}</h1>
                     <p>{html.escape(description)}</p>
                 </div>
             </div>
-            <span class="sg-page-scope">{html.escape(scope_label)}</span>
+            <span class="sg-page-scope">{_svg_icon("bar-chart", 14)}<span>{html.escape(scope_label)}</span></span>
         </header>
         """,
         unsafe_allow_html=True,
@@ -289,7 +291,10 @@ def render_saved_analysis(lead_id: int) -> None:
 
     chips_html = (
         '<div class="sg-signal-chips">'
-        + "".join(f'<span class="sg-signal-chip">{html.escape(s)}</span>' for s in signals)
+        + "".join(
+            f'<span class="sg-signal-chip sg-signal-chip-{idx % 4}">{html.escape(s)}</span>'
+            for idx, s in enumerate(signals)
+        )
         + "</div>"
         if signals
         else ""
@@ -316,10 +321,13 @@ def render_saved_analysis(lead_id: int) -> None:
     st.markdown(
         f"""
         <div class="sg-intel-header">
-            <span class="sg-intel-heading">{_svg_icon("sparkles", 15)}Lead Intelligence</span>
-            <span class="sg-ai-badge">AI-generated · Unverified</span>
+            <span class="sg-intel-heading">{_svg_icon("bar-chart", 16)}Lead Intelligence</span>
+            <span class="sg-ai-badge">AI Generated · Unverified</span>
         </div>
-        <div class="sg-intel-summary">{summary_html}</div>
+        <div class="sg-intel-summary">
+            <span style="color:var(--sg-badge-amber-ink);flex-shrink:0;margin-top:2px;">{_svg_icon("sparkles", 17)}</span>
+            <span>{summary_html}</span>
+        </div>
         <div class="sg-score-panel">
             <div class="sg-score-top">
                 {score_ring}
@@ -390,3 +398,27 @@ def _jump_to_lead(
     if return_page:
         st.session_state["_return_page"] = return_page
     set_navigation(target_page)
+
+
+_AVATAR_TONES: tuple[tuple[str, str], ...] = (
+    ("#ECFDF5", "#047857"),
+    ("#EFF6FF", "#1D4ED8"),
+    ("#F5F3FF", "#6D28D9"),
+    ("#FFFBEB", "#B45309"),
+    ("#FFF1F2", "#BE123C"),
+    ("#F0FDFA", "#0F766E"),
+)
+
+
+def avatar_tone(lead_id: int) -> tuple[str, str]:
+    """Return a deterministic light-tint background/foreground pair for a lead avatar."""
+    return _AVATAR_TONES[abs(int(lead_id)) % len(_AVATAR_TONES)]
+
+
+def lead_initials(item: dict) -> str:
+    """Return up to two uppercase initials from a lead's contact or company name."""
+    raw = (item.get("contact_name") or item.get("company_name") or "L").strip()
+    parts = [part for part in raw.split() if part]
+    if len(parts) >= 2:
+        return (parts[0][0] + parts[1][0]).upper()
+    return raw[:2].upper()

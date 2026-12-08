@@ -1,0 +1,71 @@
+{
+  "token": "08ca1f",
+  "console_errors": [],
+  "page_errors": [],
+  "trace": "tests\\qa_final\\traces\\workflows_trace.zip",
+  "checks": [
+    {
+      "id": "WF-01",
+      "name": "Initial Launch & Dashboard",
+      "status": "PASS"
+    },
+    {
+      "id": "WF-02",
+      "name": "Keyboard Tab Focus",
+      "active_tag": "A",
+      "status": "PASS"
+    },
+    {
+      "id": "WF-03",
+      "name": "Empty Required Field Validation",
+      "status": "PASS"
+    },
+    {
+      "id": "WF-04",
+      "name": "Create Synthetic Lead via UI",
+      "company": "QA_FINAL_08ca1f",
+      "status": "PASS"
+    },
+    {
+      "id": "WF-05",
+      "name": "Phase 8 Search Investigation",
+      "company": "QA_FINAL_08ca1f",
+      "found": true,
+      "status": "PASS"
+    },
+    {
+      "id": "WF-06",
+      "name": "Clear Search Filters",
+      "status": "PASS"
+    },
+    {
+      "id": "WF-07",
+      "name": "Navigate Import CSV",
+      "st_exceptions": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "WF-08",
+      "name": "Navigate Outreach",
+      "st_exceptions": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "WF-09",
+      "name": "Navigate Conversations",
+      "st_exceptions": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "WF-10",
+      "name": "Navigate Dashboard",
+      "st_exceptions": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "WF-11",
+      "name": "Browser Refresh Persistence",
+      "status": "PASS"
+    }
+  ]
+}

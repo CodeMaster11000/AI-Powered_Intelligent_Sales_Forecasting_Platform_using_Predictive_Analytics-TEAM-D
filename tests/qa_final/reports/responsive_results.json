@@ -1,0 +1,178 @@
+[
+  {
+    "category": "mobile",
+    "viewport": "320x568",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "headings": 1,
+    "visible_buttons": 10,
+    "unlabeled_buttons": 0,
+    "status": "PASS",
+    "screenshot": "tests\\qa_final\\screenshots\\responsive\\mobile_320x568.png"
+  },
+  {
+    "category": "mobile",
+    "viewport": "360x640",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "headings": 1,
+    "visible_buttons": 10,
+    "unlabeled_buttons": 0,
+    "status": "PASS",
+    "screenshot": "tests\\qa_final\\screenshots\\responsive\\mobile_360x640.png"
+  },
+  {
+    "category": "mobile",
+    "viewport": "360x800",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "headings": 1,
+    "visible_buttons": 10,
+    "unlabeled_buttons": 0,
+    "status": "PASS",
+    "screenshot": "tests\\qa_final\\screenshots\\responsive\\mobile_360x800.png"
+  },
+  {
+    "category": "mobile",
+    "viewport": "375x812",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "headings": 0,
+    "visible_buttons": 2,
+    "unlabeled_buttons": 0,
+    "status": "PASS",
+    "screenshot": "tests\\qa_final\\screenshots\\responsive\\mobile_375x812.png"
+  },
+  {
+    "category": "mobile",
+    "viewport": "390x844",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "headings": 1,
+    "visible_buttons": 22,
+    "unlabeled_buttons": 0,
+    "status": "PASS",
+    "screenshot": "tests\\qa_final\\screenshots\\responsive\\mobile_390x844.png"
+  },
+  {
+    "category": "mobile",
+    "viewport": "393x852",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "headings": 2,
+    "visible_buttons": 24,
+    "unlabeled_buttons": 0,
+    "status": "PASS",
+    "screenshot": "tests\\qa_final\\screenshots\\responsive\\mobile_393x852.png"
+  },
+  {
+    "category": "mobile",
+    "viewport": "414x896",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "headings": 1,
+    "visible_buttons": 22,
+    "unlabeled_buttons": 0,
+    "status": "PASS",
+    "screenshot": "tests\\qa_final\\screenshots\\responsive\\mobile_414x896.png"
+  },
+  {
+    "category": "mobile",
+    "viewport": "430x932",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "headings": 2,
+    "visible_buttons": 24,
+    "unlabeled_buttons": 0,
+    "status": "PASS",
+    "screenshot": "tests\\qa_final\\screenshots\\responsive\\mobile_430x932.png"
+  },
+  {
+    "category": "mobile_landscape",
+    "viewport": "480x854",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "headings": 4,
+    "visible_buttons": 47,
+    "unlabeled_buttons": 0,
+    "status": "PASS",
+    "screenshot": "tests\\qa_final\\screenshots\\responsive\\mobile_landscape_480x854.png"
+  },
+  {
+    "category": "tablet",
+    "viewport": "768x1024",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "headings": 4,
+    "visible_buttons": 57,
+    "unlabeled_buttons": 0,
+    "status": "PASS",
+    "screenshot": "tests\\qa_final\\screenshots\\responsive\\tablet_768x1024.png"
+  },
+  {
+    "category": "tablet",
+    "viewport": "820x1180",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "headings": 3,
+    "visible_buttons": 43,
+    "unlabeled_buttons": 0,
+    "status": "PASS",
+    "screenshot": "tests\\qa_final\\screenshots\\responsive\\tablet_820x1180.png"
+  },
+  {
+    "category": "small_laptop",
+    "viewport": "1024x768",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "headings": 1,
+    "visible_buttons": 22,
+    "unlabeled_buttons": 0,
+    "status": "PASS",
+    "screenshot": "tests\\qa_final\\screenshots\\responsive\\small_laptop_1024x768.png"
+  },
+  {
+    "category": "desktop",
+    "viewport": "1280x720",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "headings": 3,
+    "visible_buttons": 35,
+    "unlabeled_buttons": 0,
+    "status": "PASS",
+    "screenshot": "tests\\qa_final\\screenshots\\responsive\\desktop_1280x720.png"
+  },
+  {
+    "category": "desktop",
+    "viewport": "1366x768",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "headings": 4,
+    "visible_buttons": 61,
+    "unlabeled_buttons": 0,
+    "status": "PASS",
+    "screenshot": "tests\\qa_final\\screenshots\\responsive\\desktop_1366x768.png"
+  },
+  {
+    "category": "desktop",
+    "viewport": "1440x900",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "headings": 4,
+    "visible_buttons": 47,
+    "unlabeled_buttons": 0,
+    "status": "PASS",
+    "screenshot": "tests\\qa_final\\screenshots\\responsive\\desktop_1440x900.png"
+  },
+  {
+    "category": "desktop",
+    "viewport": "1920x1080",
+    "horizontal_overflow_px": 0,
+    "st_exceptions": 0,
+    "headings": 4,
+    "visible_buttons": 61,
+    "unlabeled_buttons": 0,
+    "status": "PASS",
+    "screenshot": "tests\\qa_final\\screenshots\\responsive\\desktop_1920x1080.png"
+  }
+]
