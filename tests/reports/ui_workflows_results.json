@@ -1,0 +1,39 @@
+{
+  "token": "83deb3",
+  "checks": [
+    {
+      "check": "Keyboard Tab Focus",
+      "active_tag": "A",
+      "status": "PASS"
+    },
+    {
+      "check": "Navigate Add Lead",
+      "status": "PASS"
+    },
+    {
+      "check": "Create Lead via UI Form",
+      "company": "PW_UI_Corp_83deb3",
+      "status": "PASS"
+    },
+    {
+      "check": "Search Created Lead in Leads UI",
+      "found": false,
+      "status": "WARN"
+    },
+    {
+      "check": "Navigate Outreach",
+      "st_exceptions": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "Navigate Conversations",
+      "st_exceptions": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "Navigate Dashboard",
+      "st_exceptions": 0,
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+ID,Area,Test Case,Status,Evidence
+WF-01,UI Workflows,Initial Launch & Dashboard,PASS,tests/qa_final/screenshots/workflows/01_initial_dashboard.png
+WF-02,Accessibility,Keyboard Tab Focus,PASS,tests/qa_final/reports/workflows_results.json
+WF-03,Forms,Empty Required Field Validation,PASS,tests/qa_final/screenshots/workflows/02_add_lead_empty_validation.png
+WF-04,Milestone 1,Create Synthetic Lead via UI,PASS,tests/qa_final/screenshots/workflows/03_add_lead_created.png
+WF-05,Phase 8,Search Created Lead in Leads UI,PASS,tests/qa_final/screenshots/workflows/04_leads_search_result.png
+WF-06,Milestone 1,Clear Search Filters,PASS,tests/qa_final/reports/workflows_results.json
+WF-07,Milestone 1,Navigate Import CSV,PASS,tests/qa_final/screenshots/workflows/07_tab_import_csv.png
+WF-08,Milestone 2,Navigate Outreach,PASS,tests/qa_final/screenshots/workflows/08_tab_outreach.png
+WF-09,Milestone 3,Navigate Conversations,PASS,tests/qa_final/screenshots/workflows/09_tab_conversations.png
+WF-10,Milestone 4,Navigate Dashboard,PASS,tests/qa_final/screenshots/workflows/10_tab_dashboard.png
+WF-11,UI Workflows,Browser Refresh Persistence,PASS,tests/qa_final/reports/workflows_results.json
+RS-01..RS-16,Responsive,16 Viewports (320x568 to 1920x1080),PASS,tests/qa_final/reports/responsive_results.json
+PY-01..PY-35,Regression & API/DB,35 Pytest Unit/API/Integration/Schema Tests,PASS,tests/qa_final/reports/TEST_EXECUTION_LOG.txt

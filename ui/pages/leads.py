@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import csv
 import html
+import io
 from collections import Counter
 from math import ceil
 
@@ -15,7 +17,10 @@ from ui.client import (
     show_api_error,
 )
 from ui.components import (
+    _svg_icon,
+    avatar_tone,
     clear_lead_filters,
+    lead_initials,
     render_page_header,
     render_saved_analysis,
     select_dashboard_lead,
@@ -24,20 +29,59 @@ from ui.components import (
 from ui.pages.outreach import _extract_activity_file_note
 
 
+def _build_leads_csv(rows: list[dict]) -> bytes:
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        ["lead_id", "company_name", "contact_name", "email", "phone", "industry", "lead_status", "estimated_value", "updated_at"]
+    )
+    for item in rows:
+        writer.writerow(
+            [
+                item.get("lead_id"),
+                item.get("company_name") or "",
+                item.get("contact_name") or "",
+                item.get("email") or "",
+                item.get("phone") or "",
+                item.get("industry") or "",
+                item.get("lead_status") or "",
+                item.get("estimated_value") if item.get("estimated_value") is not None else "",
+                item.get("updated_at") or "",
+            ]
+        )
+    return buf.getvalue().encode("utf-8")
+
+
 def render_add_lead() -> None:
     render_page_header(
         "Pipeline",
         "Add Lead",
         "Create a prospect profile with optional deal value to track its sales journey.",
         icon_name="user-plus",
+        hero=True,
     )
     form_col, guide_col = st.columns([1.65, 1], gap="large")
     with form_col:
         with st.container(border=True):
-            st.markdown("## Prospect profile")
-            st.caption("Fill in known company and stakeholder details below.")
+            st.markdown(
+                f"""
+                <div style="display:flex;align-items:center;gap:0.75rem;padding-bottom:0.75rem;margin-bottom:0.85rem;border-bottom:1px solid var(--sg-hairline);">
+                    <div style="width:2.35rem;height:2.35rem;border-radius:10px;background:var(--sg-total-bg);color:var(--sg-primary-hover);border:1px solid var(--sg-total-border);display:grid;place-items:center;flex-shrink:0;">
+                        {_svg_icon("note", 17)}
+                    </div>
+                    <div>
+                        <div style="font-family:'Times New Roman',Times,Georgia,serif;font-size:1.35rem;font-weight:700;color:var(--sg-ink);line-height:1.15;">Prospect Profile</div>
+                        <div style="font-size:0.86rem;color:var(--sg-ink-muted);margin-top:0.15rem;">Fill in known company and stakeholder details below.</div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
             with st.form("add_lead_form", clear_on_submit=True):
-                st.markdown("**Company & segment**")
+                st.markdown(
+                    "<div style='border-left:3px solid var(--sg-primary);padding-left:0.55rem;font-weight:700;font-size:0.92rem;color:var(--sg-ink);margin-bottom:0.45rem;'>Company & segment</div>",
+                    unsafe_allow_html=True,
+                )
                 r1_left, r1_right = st.columns(2)
                 company_name = r1_left.text_input(
                     "Company name *", placeholder="e.g. Apex Cloud Systems"
@@ -46,7 +90,10 @@ def render_add_lead() -> None:
                     "Industry", placeholder="e.g. Enterprise Software"
                 )
 
-                st.markdown("**Primary contact & stage**")
+                st.markdown(
+                    "<div style='border-left:3px solid var(--sg-primary);padding-left:0.55rem;font-weight:700;font-size:0.92rem;color:var(--sg-ink);margin:0.5rem 0 0.45rem 0;'>Primary contact & stage</div>",
+                    unsafe_allow_html=True,
+                )
                 r2_left, r2_right = st.columns(2)
                 contact_name = r2_left.text_input(
                     "Contact name", placeholder="e.g. Sarah Johnson"
@@ -67,7 +114,7 @@ def render_add_lead() -> None:
                 )
 
                 submitted = st.form_submit_button(
-                    "Add lead",
+                    "Add Lead",
                     type="primary",
                     icon=":material/person_add:",
                 )
@@ -97,27 +144,43 @@ def render_add_lead() -> None:
                     show_api_error(error)
 
     with guide_col:
-        st.markdown(
-            """
-            <div class="sg-detail-box">
-                <div class="sg-detail-label">Lead Intelligence</div>
-                <div class="sg-detail-value" style="margin-bottom:0.4rem;">Evidence-based company analysis</div>
-                <div class="sg-detail-sub">
-                    Analysis uses saved lead fields and context you provide.
-                    Generated insights are estimates, not independently verified facts.
+        with st.container(border=True):
+            st.markdown(
+                f"""
+                <div style="display:flex;align-items:flex-start;gap:0.8rem;background:radial-gradient(circle at top right, rgba(16, 185, 129, 0.14), transparent 62%);border-radius:10px;padding:0.2rem;">
+                    <div style="width:2.6rem;height:2.6rem;border-radius:12px;background:var(--sg-total-bg);color:var(--sg-primary-hover);border:1px solid var(--sg-total-border);display:grid;place-items:center;flex-shrink:0;">
+                        {_svg_icon("sparkles", 18)}
+                    </div>
+                    <div>
+                        <div style="font-size:0.74rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--sg-primary-hover);">LEAD INTELLIGENCE</div>
+                        <div style="font-family:'Times New Roman',Times,Georgia,serif;font-size:1.18rem;font-weight:700;color:var(--sg-ink);margin:0.2rem 0 0.35rem 0;">Evidence-based company analysis</div>
+                        <div style="font-size:0.875rem;color:var(--sg-ink-muted);line-height:1.5;">
+                            Analysis uses saved lead fields and context you provide. Generated insights are estimates, not independently verified facts.
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div class="sg-detail-box">
-                <div class="sg-detail-label">Data Quality Tips</div>
-                <div class="sg-detail-sub">
-                    • <strong>Company name</strong> is required.<br>
-                    • Add estimated deal value to populate Dashboard pipeline totals.<br>
-                    • Verify generated insights before acting on them.
+                """,
+                unsafe_allow_html=True,
+            )
+        with st.container(border=True):
+            st.markdown(
+                f"""
+                <div style="display:flex;align-items:flex-start;gap:0.8rem;">
+                    <div style="width:2.6rem;height:2.6rem;border-radius:12px;background:var(--sg-badge-indigo-bg);color:var(--sg-badge-indigo-ink);border:1px solid var(--sg-badge-indigo-border);display:grid;place-items:center;flex-shrink:0;">
+                        {_svg_icon("target", 18)}
+                    </div>
+                    <div>
+                        <div style="font-size:0.74rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--sg-badge-indigo-ink);margin-bottom:0.4rem;">DATA QUALITY TIPS</div>
+                        <div style="font-size:0.875rem;color:var(--sg-ink-body);line-height:1.65;">
+                            • <strong>Company name</strong> is required.<br>
+                            • Add estimated deal value to populate Dashboard pipeline totals.<br>
+                            • Verify generated insights before acting on them.
+                        </div>
+                    </div>
                 </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+                """,
+                unsafe_allow_html=True,
+            )
 
 
 def render_import() -> None:
@@ -126,45 +189,57 @@ def render_import() -> None:
         "Import CSV",
         "Bring prospects into SalesGenie with a validated, all-or-nothing CSV import.",
         icon_name="upload",
-    )
-    st.caption(
-        "UTF-8 CSV. Required column: company_name. Optional columns: industry, contact_name, "
-        "email, phone, lead_status, estimated_value. Any invalid or duplicate row rolls back the file."
+        hero=True,
     )
     sample_csv = (
         "company_name,industry,contact_name,email,phone,lead_status,estimated_value\n"
         "Apex Cloud Systems,Enterprise Software,Sarah Johnson,sarah@apexcloud.com,+1-555-0148,New,25000\n"
     )
-    st.download_button(
-        "Download sample CSV template",
-        data=sample_csv,
-        file_name="salesgenie-leads-template.csv",
-        mime="text/csv",
-        icon=":material/download:",
-    )
-    uploaded = st.file_uploader("Choose a CSV file", type=["csv"])
-    if uploaded and st.button(
-        "Import CSV", type="primary", icon=":material/upload_file:"
-    ):
-        try:
-            result = api_request(
-                "POST",
-                "/api/v1/leads/import",
-                files={"file": (uploaded.name, uploaded.getvalue(), "text/csv")},
+    with st.container(border=True):
+        hdr_l, hdr_r = st.columns([2.6, 1.0], gap="small")
+        with hdr_l:
+            st.markdown(
+                "<div style='border-left:3px solid var(--sg-primary);padding-left:0.6rem;font-family:\"Times New Roman\",Times,Georgia,serif;font-size:1.3rem;font-weight:700;color:var(--sg-ink);'>Upload Your CSV File</div>",
+                unsafe_allow_html=True,
             )
-        except ApiRequestError as error:
-            show_api_error(error)
-            return
-        if result["committed"]:
-            st.success(f"Import complete: created {result['created']}.")
-        else:
-            st.error(
-                f"Nothing imported. Duplicates: {result['duplicates']} · "
-                f"invalid rows: {result['rejected']} · "
-                f"valid rows rolled back: {len(result['rolled_back_rows'])}"
+            st.caption(
+                "UTF-8 CSV. Required column: company_name. Optional columns: industry, contact_name, "
+                "email, phone, lead_status, estimated_value. Any invalid or duplicate row rolls back the file."
             )
-        if result["row_errors"]:
-            st.dataframe(result["row_errors"], use_container_width=True, hide_index=True)
+        with hdr_r:
+            st.download_button(
+                "Sample CSV template",
+                data=sample_csv,
+                file_name="salesgenie-leads-template.csv",
+                mime="text/csv",
+                icon=":material/download:",
+                use_container_width=True,
+            )
+        st.markdown("<div class='sg-import-dropzone'>", unsafe_allow_html=True)
+        uploaded = st.file_uploader("Drag and drop your CSV file here", type=["csv"])
+        st.markdown("</div>", unsafe_allow_html=True)
+        if uploaded and st.button(
+            "Import CSV", type="primary", icon=":material/upload_file:"
+        ):
+            try:
+                result = api_request(
+                    "POST",
+                    "/api/v1/leads/import",
+                    files={"file": (uploaded.name, uploaded.getvalue(), "text/csv")},
+                )
+            except ApiRequestError as error:
+                show_api_error(error)
+                return
+            if result["committed"]:
+                st.success(f"Import complete: created {result['created']}.")
+            else:
+                st.error(
+                    f"Nothing imported. Duplicates: {result['duplicates']} · "
+                    f"invalid rows: {result['rejected']} · "
+                    f"valid rows rolled back: {len(result['rolled_back_rows'])}"
+                )
+            if result["row_errors"]:
+                st.dataframe(result["row_errors"], use_container_width=True, hide_index=True)
 
 
 def render_leads() -> None:
@@ -193,28 +268,96 @@ def render_leads() -> None:
     render_page_header(
         f"{len(leads)} Prospects · {active_count} Active",
         "Leads",
-        "Filter your prospect directory, edit deal values, and generate AI company insights.",
+        "Review and prioritize incoming leads with AI-powered qualification.",
         icon_name="users",
     )
 
-    metrics = [("Total leads", len(leads), "total")] + [
-        (status, counts[status], status.lower()) for status in STATUSES
+    lead_kpis = [
+        (
+            "Total Leads",
+            str(len(leads)),
+            f"{active_count} active in pipeline",
+            "users",
+            "var(--sg-badge-blue-bg)",
+            "var(--sg-badge-blue-ink)",
+            "#3B82F6",
+        ),
+        (
+            "New Leads",
+            str(counts["New"]),
+            "Awaiting initial outreach",
+            "user-plus",
+            "var(--sg-badge-green-bg)",
+            "var(--sg-badge-green-ink)",
+            "#10B981",
+        ),
+        (
+            "Qualified & Proposal",
+            str(counts["Qualified"] + counts["Proposal"]),
+            f"{counts['Qualified']} Qualified · {counts['Proposal']} Proposal",
+            "bar-chart",
+            "var(--sg-badge-indigo-bg)",
+            "var(--sg-badge-indigo-ink)",
+            "#8B5CF6",
+        ),
+        (
+            "Closed Won",
+            str(counts["Won"]),
+            f"{counts['Lost']} Lost deals",
+            "check-circle",
+            "var(--sg-badge-amber-bg)",
+            "var(--sg-badge-amber-ink)",
+            "#F59E0B",
+        ),
     ]
-    metric_cards = "".join(
-        f'<div class="sg-metric-card sg-metric-{tone}">'
-        f'<span class="sg-metric-label"><span class="sg-metric-dot"></span>{label}</span>'
-        f'<span class="sg-metric-value">{value}</span>'
-        "</div>"
-        for label, value, tone in metrics
-    )
-    st.markdown(
-        f'<div class="sg-metrics-grid">{metric_cards}</div>',
-        unsafe_allow_html=True,
-    )
+    kpi_cols = st.columns(4, gap="medium")
+    for col, (lbl, val, sub_txt, icon_key, circle_bg, circle_fg, accent_hex) in zip(
+        kpi_cols, lead_kpis
+    ):
+        col.markdown(
+            f"""
+            <div class="sg-kpi-card" style="position:relative;overflow:hidden;padding:18px 16px 16px;min-height:148px;display:flex;flex-direction:column;justify-content:space-between;border-bottom:3px solid {accent_hex};">
+                <svg viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:0;top:0;width:96px;height:60px;opacity:0.65;pointer-events:none;">
+                    <path d="M0,0 L110,0 Q55,15 0,65 Z" fill="{circle_bg}"/>
+                </svg>
+                <div style="position:relative;display:flex;align-items:center;gap:0.75rem;margin-bottom:0.45rem;">
+                    <div style="width:40px;height:40px;border-radius:999px;background:{circle_bg};color:{circle_fg};display:grid;place-items:center;flex-shrink:0;">
+                        {_svg_icon(icon_key, 18)}
+                    </div>
+                    <div style="min-width:0;text-align:left;">
+                        <div class="sg-kpi-label" style="font-size:15px !important;line-height:1.2;white-space:nowrap;">{html.escape(lbl)}</div>
+                        <div class="sg-kpi-value" style="font-size:34px !important;line-height:1.1;margin-top:0.1rem;">{html.escape(val)}</div>
+                    </div>
+                </div>
+                <div class="sg-kpi-sub" style="position:relative;font-size:13.5px !important;font-weight:600 !important;justify-content:center;gap:0.35rem;">
+                    <span style="color:{circle_fg};display:inline-flex;align-items:center;">{_svg_icon("trend", 14)}</span>
+                    <span>{html.escape(sub_txt)}</span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-    filters = st.columns([1.85, 1.25, 1.35], gap="small")
+    stage_tabs = [("All statuses", f"All Leads ({len(leads)})")] + [
+        (s, f"{s} ({counts[s]})") for s in STATUSES
+    ]
+    cur_status_filter = st.session_state.get("lead_status_filter", "All statuses")
+    tab_cols = st.columns([1.15, 0.82, 0.96, 0.96, 0.92, 0.78, 0.78, 0.88], gap="small")
+    for col, (status_val, tab_label) in zip(tab_cols[:-1], stage_tabs):
+        is_sel = cur_status_filter == status_val
+        if col.button(
+            tab_label,
+            key=f"lead_tab_{status_val}",
+            type="primary" if is_sel else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state["lead_status_filter"] = status_val
+            st.session_state["lead_directory_page"] = 1
+            st.rerun()
+
+    filters = st.columns([2.1, 1.0, 1.0, 1.15, 0.75], gap="small")
     query = filters[0].text_input(
-        "Search", placeholder="Company, contact, email, or industry", key="lead_query"
+        "Search", placeholder="Search leads, companies, contacts or emails...", key="lead_query"
     )
     selected_status = filters[1].selectbox(
         "Status", ["All statuses"] + STATUSES, key="lead_status_filter"
@@ -226,6 +369,19 @@ def render_leads() -> None:
     selected_industry = filters[2].selectbox(
         "Industry", industry_options, key="lead_industry_filter"
     )
+    sort_mode = filters[3].selectbox(
+        "Sort",
+        ["Newest updated", "Company A–Z", "Deal value (high–low)", "Stage"],
+        key="lead_sort_mode",
+    )
+    with filters[4]:
+        st.markdown("<div style='height:1.72rem;'></div>", unsafe_allow_html=True)
+        st.button(
+            "Reset",
+            icon=":material/filter_alt_off:",
+            use_container_width=True,
+            on_click=clear_lead_filters,
+        )
 
     normalized_query = query.strip().casefold()
     filtered_leads = [
@@ -241,18 +397,29 @@ def render_leads() -> None:
             )
         )
     ]
-    dir_hdr_left, dir_hdr_right = st.columns([2.4, 1.0], gap="small")
-    with dir_hdr_left:
-        st.markdown("## Lead directory")
-        st.caption(f"Showing {len(filtered_leads)} of {len(leads)} leads")
-    with dir_hdr_right:
-        st.markdown("<div style='height:0.6rem;'></div>", unsafe_allow_html=True)
-        st.button(
-            "Reset filters",
-            icon=":material/filter_alt_off:",
-            use_container_width=True,
-            on_click=clear_lead_filters,
+
+    if sort_mode == "Company A–Z":
+        filtered_leads.sort(key=lambda item: (item["company_name"] or "").casefold())
+    elif sort_mode == "Deal value (high–low)":
+        filtered_leads.sort(
+            key=lambda item: (item.get("estimated_value") is not None, item.get("estimated_value") or 0),
+            reverse=True,
         )
+    elif sort_mode == "Stage":
+        stage_order = {name: idx for idx, name in enumerate(STATUSES)}
+        filtered_leads.sort(key=lambda item: stage_order.get(item["lead_status"], 99))
+    else:
+        filtered_leads.sort(key=lambda item: item.get("updated_at") or "", reverse=True)
+
+    tab_cols[-1].download_button(
+        "Export",
+        data=_build_leads_csv(filtered_leads),
+        file_name="salesgenie_leads.csv",
+        mime="text/csv",
+        icon=":material/download:",
+        use_container_width=True,
+    )
+
     if not filtered_leads:
         st.info("No leads match these filters.")
         return
@@ -268,72 +435,110 @@ def render_leads() -> None:
     if st.session_state.get("selected_lead_id") not in selected_ids:
         st.session_state["selected_lead_id"] = visible_leads[0]["lead_id"]
 
-    directory, detail = st.columns([1.22, 1], gap="large")
-    with directory:
-        with st.container(border=True):
-            st.markdown("### All leads")
-            st.caption("Select a company to inspect its details and insights.")
-            st.markdown("<div class='sg-directory-spacer'></div>", unsafe_allow_html=True)
-            header = st.columns([2.1, 1.25, 1.1])
-            for column, label in zip(
-                header, ("Company", "Contact", "Stage")
-            ):
-                column.caption(f"**{label}**")
+    with st.container(border=True):
+        col_widths = [1.85, 1.8, 0.95, 0.9, 1.7, 0.9, 1.15]
+        header_cols = st.columns(col_widths, gap="small")
+        for col, label in zip(
+            header_cols,
+            ("Leads", "Company", "Stage", "Deal Value", "Email & Phone", "Updated", "Action"),
+        ):
+            col.markdown(
+                f"<div class='sg-leads-thead'>{html.escape(label)}</div>",
+                unsafe_allow_html=True,
+            )
 
-            for lead in visible_leads:
-                row = st.columns([2.1, 1.25, 1.1])
-                row[0].button(
-                    lead["company_name"],
-                    key=f"select-lead-{lead['lead_id']}",
-                    use_container_width=True,
-                    type=(
-                        "primary"
-                        if lead["lead_id"] == st.session_state["selected_lead_id"]
-                        else "secondary"
-                    ),
-                    on_click=select_dashboard_lead,
-                    args=(lead["lead_id"],),
-                )
-                contact_txt = lead["contact_name"] or "—"
-                ind_txt = lead["industry"] or "—"
-                row[1].caption(f"**{contact_txt}**\n\n{ind_txt}")
-                status_class = lead["lead_status"].lower()
-                row[2].markdown(
-                    f"<span class='status-pill status-{status_class}'>"
-                    f"{lead['lead_status']}</span>",
-                    unsafe_allow_html=True,
-                )
-                row[2].caption(f"#{lead['lead_id']} · {lead['updated_at'][:10]}")
-                st.divider()
+        for lead_item in visible_leads:
+            lid = lead_item["lead_id"]
+            is_selected = lid == st.session_state["selected_lead_id"]
+            bg_hex, fg_hex = avatar_tone(lid)
+            initials = html.escape(lead_initials(lead_item))
+            contact_name = html.escape(lead_item.get("contact_name") or "Unassigned contact")
+            company_name = html.escape(lead_item.get("company_name") or "—")
+            industry_name = html.escape(lead_item.get("industry") or "Industry not set")
+            email_txt = html.escape(lead_item.get("email") or "No email")
+            phone_txt = html.escape(lead_item.get("phone") or "No phone")
+            status_val = lead_item["lead_status"]
+            est_val = lead_item.get("estimated_value")
+            val_txt = f"${est_val:,.0f}" if est_val is not None else "—"
+            updated_txt = html.escape((lead_item.get("updated_at") or "")[:10])
 
-            previous, page_label, next_page = st.columns([1, 2, 1])
-            if previous.button(
-                "Previous",
-                icon=":material/chevron_left:",
-                disabled=page <= 1,
+            row_cols = st.columns(col_widths, gap="small")
+            row_cols[0].markdown(
+                f"<div class='sg-lead-cell'>"
+                f"<div class='sg-lead-avatar' style='background:{bg_hex};color:{fg_hex};'>{initials}</div>"
+                f"<div><div class='sg-lead-primary'>{contact_name}</div>"
+                f"<div class='sg-lead-secondary'>Lead #{lid}</div></div>"
+                f"</div>",
+                unsafe_allow_html=True,
+            )
+            row_cols[1].markdown(
+                f"<div style='padding-top:0.15rem;'>"
+                f"<div class='sg-lead-primary'>{company_name}</div>"
+                f"<div class='sg-lead-secondary'>{industry_name}</div>"
+                f"</div>",
+                unsafe_allow_html=True,
+            )
+            row_cols[2].markdown(
+                f"<div style='padding-top:0.4rem;'>"
+                f"<span class='status-pill status-{status_val.lower()}'>{html.escape(status_val)}</span>"
+                f"</div>",
+                unsafe_allow_html=True,
+            )
+            row_cols[3].markdown(
+                f"<div style='padding-top:0.45rem;' class='sg-lead-primary'>{html.escape(val_txt)}</div>",
+                unsafe_allow_html=True,
+            )
+            row_cols[4].markdown(
+                f"<div style='padding-top:0.15rem;'>"
+                f"<div class='sg-lead-secondary' style='color:var(--sg-ink);'>{email_txt}</div>"
+                f"<div class='sg-lead-secondary'>{phone_txt}</div>"
+                f"</div>",
+                unsafe_allow_html=True,
+            )
+            row_cols[5].markdown(
+                f"<div style='padding-top:0.42rem;display:inline-flex;align-items:center;gap:0.32rem;' class='sg-lead-secondary'>"
+                f"{_svg_icon('calendar', 13)}<span>{updated_txt}</span></div>",
+                unsafe_allow_html=True,
+            )
+            row_cols[6].button(
+                "Viewing" if is_selected else "View",
+                key=f"select-lead-{lid}",
+                type="primary" if is_selected else "secondary",
+                icon=":material/visibility:" if is_selected else ":material/chevron_right:",
                 use_container_width=True,
-            ):
-                st.session_state["lead_directory_page"] = page - 1
-                st.rerun()
-            page_label.caption(f"Page {page} of {directory_page_count}")
-            if next_page.button(
-                "Next",
-                icon=":material/chevron_right:",
-                disabled=page >= directory_page_count,
-                use_container_width=True,
-            ):
-                st.session_state["lead_directory_page"] = page + 1
-                st.rerun()
+                on_click=select_dashboard_lead,
+                args=(lid,),
+            )
+            st.markdown("<div class='sg-lead-row-divider'></div>", unsafe_allow_html=True)
 
-        with st.container(border=True):
-            st.markdown("### Recently updated")
-            for lead in sorted(
-                leads, key=lambda item: item["updated_at"], reverse=True
-            )[:5]:
-                st.caption(
-                    f"**{lead['company_name']}** · {lead['lead_status']} · "
-                    f"{lead['updated_at'][:10]}"
-                )
+        foot_left, foot_prev, foot_page, foot_next = st.columns([2.6, 0.9, 1.0, 0.9], gap="small")
+        foot_left.markdown(
+            f"<div style='padding-top:0.45rem; font-size:0.84rem; color:var(--sg-ink-muted);'>"
+            f"Showing <strong style='color:var(--sg-ink);'>{start + 1}–{start + len(visible_leads)}</strong> "
+            f"of {len(filtered_leads)} leads</div>",
+            unsafe_allow_html=True,
+        )
+        if foot_prev.button(
+            "Previous",
+            icon=":material/chevron_left:",
+            disabled=page <= 1,
+            use_container_width=True,
+        ):
+            st.session_state["lead_directory_page"] = page - 1
+            st.rerun()
+        foot_page.markdown(
+            f"<div style='text-align:center; padding-top:0.45rem; font-size:0.82rem; color:var(--sg-ink-muted);'>"
+            f"Page {page} of {directory_page_count}</div>",
+            unsafe_allow_html=True,
+        )
+        if foot_next.button(
+            "Next",
+            icon=":material/chevron_right:",
+            disabled=page >= directory_page_count,
+            use_container_width=True,
+        ):
+            st.session_state["lead_directory_page"] = page + 1
+            st.rerun()
 
     lead_id = st.session_state["selected_lead_id"]
     try:
@@ -342,27 +547,54 @@ def render_leads() -> None:
         show_api_error(error)
         return
 
-    with detail:
-        with st.container():
-            st.markdown(
-                f"<div class='sg-card-row' style='margin-bottom:0.25rem;'>"
-                f"<h3 style='margin:0;'>{html.escape(lead['company_name'])}</h3>"
-                f"<span class='status-pill status-{lead['lead_status'].lower()}'>"
-                f"{html.escape(lead['lead_status'])}</span>"
-                f"</div>",
-                unsafe_allow_html=True,
+    _dot_colors = {
+        "New": "#3B82F6",
+        "Contacted": "#F59E0B",
+        "Qualified": "#10B981",
+        "Proposal": "#8B5CF6",
+        "Won": "#10B981",
+        "Lost": "#F43F5E",
+    }
+
+    detail_left, detail_right = st.columns([1.05, 1], gap="large")
+    with detail_left:
+        with st.container(border=True):
+            sel_bg, sel_fg = avatar_tone(lead_id)
+            comp_raw = (lead.get("company_name") or "L").strip()
+            comp_parts = [p for p in comp_raw.split() if p]
+            comp_init = html.escape(
+                (comp_parts[0][0] + comp_parts[1][0]).upper()
+                if len(comp_parts) >= 2
+                else comp_raw[:2].upper()
             )
             est_val = lead.get("estimated_value")
             est_txt = f"${est_val:,.0f}" if est_val is not None else "Not set"
-            st.caption(
-                f"{lead.get('industry') or 'Industry not provided'} · Lead #{lead_id} · Deal value: {est_txt}"
-            )
-            st.caption(
-                f"Contact: **{lead.get('contact_name') or 'Not assigned'}** · "
-                f"{lead.get('email') or 'No email'} · {lead.get('phone') or 'No phone'}"
+            ind_val = html.escape(lead.get("industry") or "Industry not provided")
+            c_name = html.escape(lead.get("contact_name") or "Not assigned")
+            c_email = html.escape(lead.get("email") or "No email")
+            c_phone = html.escape(lead.get("phone") or "No phone")
+            st.markdown(
+                f"""
+                <div style="display:flex;align-items:flex-start;gap:0.9rem;margin-bottom:0.85rem;">
+                    <div style="width:48px;height:48px;border-radius:999px;background:{sel_bg};color:{sel_fg};border:1px solid var(--sg-hairline);display:grid;place-items:center;font-family:'Times New Roman',Times,Georgia,serif;font-size:1.1rem;font-weight:700;flex-shrink:0;">{comp_init}</div>
+                    <div style="flex:1;min-width:0;">
+                        <div class="sg-card-row" style="margin-bottom:0.25rem;">
+                            <h3 style="margin:0;font-family:'Times New Roman',Times,Georgia,serif;font-size:1.35rem;font-weight:700;">{html.escape(lead['company_name'])}</h3>
+                            <span class="status-pill status-{lead['lead_status'].lower()}">{html.escape(lead['lead_status'])}</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;font-size:12.5px;color:var(--sg-ink-muted);margin-bottom:0.2rem;">
+                            {_svg_icon("building", 13)}<span>{ind_val} · Lead #{lead_id} · Deal value: <strong style="color:var(--sg-ink);">{html.escape(est_txt)}</strong></span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;font-size:12.5px;color:var(--sg-ink-muted);">
+                            {_svg_icon("mail", 13)}<span>Contact: <strong style="color:var(--sg-ink);">{c_name}</strong> · {c_email} · {c_phone}</span>
+                        </div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
 
-            with st.expander("Edit lead", icon=":material/edit:", expanded=False):
+            with st.expander("Edit Lead", icon=":material/edit:", expanded=True):
                 with st.form(f"update-lead-{lead_id}"):
                     c1, c2 = st.columns(2)
                     company_name = c1.text_input("Company", value=lead["company_name"])
@@ -415,7 +647,48 @@ def render_leads() -> None:
                     except ApiRequestError as error:
                         show_api_error(error)
 
-            st.markdown("#### Company insights")
+        with st.container(border=True):
+            recent_list = sorted(leads, key=lambda item: item["updated_at"], reverse=True)[:5]
+            last_upd = (recent_list[0]["updated_at"][:10] if recent_list else "—")
+            st.markdown(
+                f"""
+                <div class="sg-chart-header" style="margin-bottom:0.55rem;">
+                    <span class="sg-chart-title" style="font-size:1.15rem;">{_svg_icon("clock", 16)}Recently updated</span>
+                    <span style="display:inline-flex;align-items:center;gap:0.35rem;font-size:12px;color:var(--sg-ink-muted);">
+                        <span style="width:7px;height:7px;border-radius:999px;background:#10B981;display:inline-block;"></span>
+                        Last updated: {html.escape(last_upd)}
+                    </span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            for recent in recent_list:
+                dot_hex = _dot_colors.get(recent["lead_status"], "#10B981")
+                st.markdown(
+                    f"""
+                    <div style="display:flex;align-items:center;gap:0.55rem;padding:0.4rem 0;border-top:1px solid var(--sg-hairline);font-size:13px;">
+                        <span style="width:7px;height:7px;border-radius:999px;background:{dot_hex};flex-shrink:0;"></span>
+                        <span style="font-weight:700;color:var(--sg-ink);">{html.escape(recent['company_name'])}</span>
+                        <span style="color:var(--sg-ink-muted);">· {html.escape(recent['lead_status'])} · {html.escape(recent['updated_at'][:10])}</span>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+    with detail_right:
+        with st.container(border=True):
+            st.markdown(
+                f"""
+                <div class="sg-chart-header" style="margin-bottom:0.65rem;">
+                    <span class="sg-chart-title" style="font-size:1.25rem;">
+                        <span style="color:var(--sg-badge-indigo-ink);display:inline-flex;">{_svg_icon("sparkles", 18)}</span>
+                        Company Insights
+                    </span>
+                    <span style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.2rem 0.65rem;border-radius:999px;background:var(--sg-badge-indigo-bg);color:var(--sg-badge-indigo-ink);border:1px solid var(--sg-badge-indigo-border);font-size:12px;font-weight:600;">⚡ AI Powered</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
             context = st.text_area(
                 "Analysis notes",
                 placeholder="Optional company or industry context",

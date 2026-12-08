@@ -97,7 +97,7 @@ def render_outreach() -> None:
         f"{lead['company_name']} (#{lead['lead_id']})": lead for lead in leads
     }
     labels = list(lead_by_label)
-    sel_col, btn_col = st.columns([2.2, 1.2], gap="medium")
+    sel_col, btn_col = st.columns([2.6, 1.1], gap="medium")
     with sel_col:
         selected_label = st.selectbox("Select a lead", labels, key="outreach-lead")
     lead = lead_by_label[selected_label]
@@ -119,7 +119,7 @@ def render_outreach() -> None:
         f'<div class="sg-card sg-card-compact">'
         f'<div class="sg-card-row">'
         f'<div>'
-        f'<span style="font-size:1rem; font-weight:600; color:var(--sg-ink);">{html.escape(lead["company_name"])}</span> '
+        f'<span style="font-family:\'Times New Roman\',Times,Georgia,serif; font-size:1.12rem; font-weight:700; color:var(--sg-ink);">{html.escape(lead["company_name"])}</span> '
         f'<span class="sg-detail-sub">· {html.escape(lead.get("industry") or "General Enterprise")} · {html.escape(firmographics["funding_stage"])}</span>'
         f'</div>'
         f'<span class="status-pill status-{lead["lead_status"].lower()}">{html.escape(lead["lead_status"])}</span>'
@@ -325,9 +325,21 @@ def render_outreach() -> None:
                 + (f" — {note}" if note else "")
             )
 
-    st.markdown("## Outreach Composer & AI Email Generator")
-    gen_col, preview_col = st.columns([1, 1.2], gap="large")
+    st.markdown(
+        f'<div class="sg-outreach-section-hdr">'
+        f'<div class="sg-outreach-section-icon">{_svg_icon("mail", 18)}</div>'
+        f'<h2 class="sg-outreach-section-title">Outreach Composer &amp; AI Email Generator</h2>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+    gen_col, preview_col = st.columns([1, 1.15], gap="large")
     with gen_col:
+        st.markdown(
+            f'<div class="sg-composer-banner sg-composer-blue">'
+            f'<span class="sg-composer-banner-title">{_svg_icon("edit", 16)}Compose Your Outreach</span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
         with st.form(f"outreach-form-{lead_id}"):
             opt1, opt2, opt3 = st.columns(3)
             draft_type = opt1.selectbox("Draft type", ["email", "message"])
@@ -407,20 +419,22 @@ def render_outreach() -> None:
         body_html = html.escape(email_body).replace("\n", "<br>")
 
         email_card_html = (
-            f'<div class="sg-card">'
-            f'<div class="sg-intel-header" style="margin-top:0;">'
-            f'<span class="sg-intel-heading">{_svg_icon("mail", 15)}AI Email Generator</span>'
-            f'<span class="sg-ai-badge">AI Powered</span>'
+            f'<div class="sg-email-card">'
+            f'<div class="sg-composer-banner sg-composer-green">'
+            f'<span class="sg-composer-banner-title">{_svg_icon("sparkles", 16)}AI Email Generator</span>'
+            f'<span class="sg-composer-ai-pill">⚡ AI Powered</span>'
+            f'</div>'
+            f'<div class="sg-email-card-body">'
+            f'<div class="sg-email-meta-row">'
+            f'<span class="sg-email-meta-label">To</span>'
+            f'<span class="sg-email-meta-val">{_svg_icon("user", 14)}<span>{to_addr}</span></span>'
             f'</div>'
             f'<div class="sg-email-meta-row">'
-            f'<span class="sg-email-meta-label">To:</span>'
-            f'<span class="sg-email-meta-val">{to_addr}</span>'
-            f'</div>'
-            f'<div class="sg-email-meta-row">'
-            f'<span class="sg-email-meta-label">Subject:</span>'
-            f'<span class="sg-email-meta-val"><strong>{subj_html}</strong></span>'
+            f'<span class="sg-email-meta-label">Subject</span>'
+            f'<span class="sg-email-meta-val">{_svg_icon("note", 14)}<strong>{subj_html}</strong></span>'
             f'</div>'
             f'<div class="sg-email-body-card">{body_html}</div>'
+            f'</div>'
             f'</div>'
         )
         st.markdown(email_card_html, unsafe_allow_html=True)
@@ -479,13 +493,14 @@ def render_outreach() -> None:
                     f"mailto:{quote(lead['email'], safe='@')}"
                     f"?subject={quote(email_subject)}&body={quote(email_body)}"
                 )
+                st.markdown('<div class="sg-email-default-marker"></div>', unsafe_allow_html=True)
                 st.link_button(
                     "Open in default email app",
                     mailto_url,
-                    icon=":material/mail:",
+                    icon=":material/open_in_new:",
                     use_container_width=True,
                 )
-                st.caption("Review the recipient and content in your email client before sending.")
+                st.caption("★ Review the recipient and content in your email client before sending.")
             else:
                 st.info("Add an email address to open this draft in your email client.")
 
