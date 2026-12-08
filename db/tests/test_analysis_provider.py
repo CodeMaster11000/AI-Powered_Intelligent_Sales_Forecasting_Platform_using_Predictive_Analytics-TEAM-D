@@ -92,7 +92,7 @@ def test_ollama_provider_uses_only_saved_profile_and_allows_insufficient_evidenc
     )
     provider = OllamaAnalysisProvider("http://localhost:11434", "llama3.2:latest")
 
-    with patch("api.analysis.requests.post", return_value=response) as post:
+    with patch("api.model_provider.requests.post", return_value=response) as post:
         result = provider.analyze(lead, None)
 
     assert result.potential_needs == []
