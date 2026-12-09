@@ -52,6 +52,7 @@ services:
     environment:
       API_BASE_URL: http://backend:8000
       API_DOCS_URL: http://127.0.0.1:8001
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
     depends_on:
       backend:
         condition: service_healthy
