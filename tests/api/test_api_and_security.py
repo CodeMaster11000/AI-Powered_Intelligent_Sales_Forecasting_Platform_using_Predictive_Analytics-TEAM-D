@@ -157,7 +157,15 @@ def test_crm_partial_failure_and_transcript_non_retention(isolated_app) -> None:
 
 
 @pytest.mark.security
-def test_sql_injection_payload_in_search_is_safe(isolated_app) -> None:
+@pytest.mark.parametrize(
+    "payload",
+    [
+        "'; DROP TABLE leads; --",
+        "' OR '1'='1",
+        "' UNION SELECT * FROM leads --",
+    ],
+)
+def test_sql_injection_payload_in_search_is_safe(isolated_app, payload: str) -> None:
     app, engine, _req = isolated_app
     create_lead = route_endpoint(app, "/api/v1/leads", "POST")
     list_leads = route_endpoint(app, "/api/v1/leads", "GET")
@@ -166,7 +174,7 @@ def test_sql_injection_payload_in_search_is_safe(isolated_app) -> None:
         create_lead(payload=LeadCreate(company_name="SafeCo"), session=session)
         res = list_leads(
             session=session,
-            q="'; DROP TABLE leads; --",
+            q=payload,
             status=None,
             page=1,
             page_size=20,
