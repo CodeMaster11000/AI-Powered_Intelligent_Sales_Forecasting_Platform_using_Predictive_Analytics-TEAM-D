@@ -322,7 +322,7 @@ def render_saved_analysis(lead_id: int) -> None:
         f"""
         <div class="sg-intel-header">
             <span class="sg-intel-heading">{_svg_icon("bar-chart", 16)}Lead Intelligence</span>
-            <span class="sg-ai-badge">AI Generated · Unverified</span>
+            <span class="sg-ai-badge">AI-generated · Unverified</span>
         </div>
         <div class="sg-intel-summary">
             <span style="color:var(--sg-badge-amber-ink);flex-shrink:0;margin-top:2px;">{_svg_icon("sparkles", 17)}</span>
